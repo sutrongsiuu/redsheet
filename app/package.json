@@ -1,0 +1,6 @@
+{
+  "name": "redsheet-app",
+  "version": "1.0.7",
+  "main": "main.js",
+  "private": true
+}

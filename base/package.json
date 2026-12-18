@@ -1,0 +1,8 @@
+{
+  "name": "redsheet",
+  "productName": "RedSheet",
+  "version": "1.0.0",
+  "description": "Vocabuλary",
+  "main": "boot.js",
+  "private": true
+}
