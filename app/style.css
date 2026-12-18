@@ -552,6 +552,59 @@ main {
   display: grid;
   min-height: min(calc(100cqh - 30px), 760px);
 }
+/* 휴대폰: 카드는 화면을 꽉 채우고, 길어지면 화면째 내려 본다(아래 단추는 늘 붙어 있다).
+   글자와 칸을 조금 줄여 웬만한 단어는 한 화면에 들어오게 한다 */
+@media (max-width: 759px) {
+  .stage {
+    min-height: 100cqh;
+  }
+  #stage {
+    overflow: clip visible; /* 옆으로 날아가는 카드만 자르고 아래로는 자르지 않는다 */
+  }
+  #stage > .front {
+    gap: 6px;
+    padding-block: 2px 10px;
+  }
+  #stage .front .meta {
+    min-height: 0;
+  }
+  #stage .front .exb {
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+  #stage .tr {
+    min-height: 32px;
+  }
+  #stage > .back {
+    min-height: 120px;
+  }
+  #stage .ans {
+    padding-block: 12px;
+    gap: 6px;
+  }
+  .today #stage .ans,
+  .solo #stage .ans {
+    padding-bottom: 50px;
+  }
+  #stage .ans strong {
+    font-size: clamp(22px, 6.2cqw, 28px);
+  }
+  #stage .ans p {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  #stage .sheet span + span {
+    height: 36px;
+    font-size: 14px;
+  }
+  #stage.open .sheet {
+    transform: translateY(calc(100% - 36px));
+  }
+  #stage > .act {
+    padding-block: 8px;
+  }
+}
+
 .topb {
   display: flex;
   gap: 14px;
@@ -2368,10 +2421,36 @@ select,
     padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   }
 }
-/* 글자판이 올라오면 아래 메뉴를 치워 자리를 넓힌다 */
+/* 글자판이 올라오면 아래 메뉴와 로고를 치워 자리를 넓힌다 */
 @media (max-width: 759px) {
   .web.typing nav {
     display: none;
+  }
+  .web.typing header {
+    min-height: 0;
+    padding-block: env(safe-area-inset-top, 0px) 0;
+  }
+  .web.typing header > * {
+    display: none;
+  }
+  /* 철자 쓰기: 문제와 입력칸이 자판 위에 함께 보이게 위로 모은다 */
+  .web.typing .q {
+    min-height: 0;
+    grid-template-rows: auto auto auto;
+    padding-block: 2px 10px;
+    gap: 8px;
+  }
+  .web.typing .ask {
+    align-content: start;
+    padding-block: 0;
+    gap: 6px;
+  }
+  .web.typing .ask h2.big {
+    font-size: clamp(24px, 7cqw, 32px) !important;
+  }
+  .web.typing .ask p[lang='en'] {
+    font-size: 15px;
+    line-height: 1.4;
   }
   .web.typing :is(#dlg, #edl) {
     margin: calc(12px + env(safe-area-inset-top, 0px)) 0 auto;

@@ -138,11 +138,29 @@
     } catch {}
   };
   let actx = null;
+  const wake = () => {
+    try {
+      actx ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state !== 'running') actx.resume(); // 아이폰은 앱을 내렸다 올리면 'interrupted'가 된다
+    } catch {}
+  };
+  if (WEB) {
+    // 아이폰은 무음 스위치가 켜져 있으면 웹 앱 소리(정답 소리, 발음)를 끈다. 동영상 앱처럼 소리가 나게 한다
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch {}
+    // 아이폰은 손가락으로 누른 순간에 깨운 소리 장치만 쓸 수 있다. 처음 누를 때 깨워 두면 자판의 확인으로 맞혀도 소리가 난다
+    const first = () => {
+      wake();
+      if (actx?.state === 'running') for (const k of ['touchend', 'pointerup', 'keydown']) removeEventListener(k, first, true);
+    };
+    for (const k of ['touchend', 'pointerup', 'keydown']) addEventListener(k, first, true);
+    document.addEventListener('visibilitychange', () => !document.hidden && actx && actx.state !== 'running' && wake());
+  }
   const ding = (test) => {
     if ((!SND.on && !test) || !(SND.vol > 0)) return;
     try {
-      actx ??= new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === 'suspended') actx.resume();
+      wake();
       const t0 = actx.currentTime + 0.02,
         out = actx.createGain();
       out.gain.value = 0.32 * SND.vol * SND.vol; // 귀에 들리는 크기가 고르게 늘도록
@@ -541,7 +559,7 @@
     trT = (id) =>
       `<button class="hid" ${id ? `id="${id}"` : ''} data-a="trhide" aria-pressed="${S.cfg.exHide}"><i></i>예문 번역 가리기</button>`;
   const fs = (w, k, max) =>
-    `font-size:clamp(28px,${Math.min(k, 150 / Math.max(...w.split(/[\s]+/).map((x) => x.length)))}cqw,${max}px)`;
+    `font-size:clamp(28px,min(${Math.min(k, 150 / Math.max(...w.split(/[\s]+/).map((x) => x.length)))}cqw,11cqh),${max}px)`;
   /* 목소리: 맥에는 장난스러운 목소리(Albert, Zarvox 등)도 섞여 있어서 자연스러운 것을 이름으로 고른다 */
   const canSay = () => 'speechSynthesis' in window;
   const voice = () => {
@@ -557,22 +575,34 @@
     );
   };
   let wait = 0; // 목소리 목록을 기다리는 중인 읽기
+  // 아이폰 Safari는 읽는 것이 없을 때 cancel()을 부르면 바로 뒤의 speak()까지 버린다. 읽고 있을 때만 멈춘다
+  const busySay = () => speechSynthesis.speaking || speechSynthesis.pending;
   const hush = () => {
     clearTimeout(wait);
     wait = 0;
-    speechSynthesis.cancel();
+    if (busySay()) speechSynthesis.cancel();
   };
   const say = (t) => {
+    const was = busySay();
     hush();
     const go = () => {
       wait = 0;
-      const u = new SpeechSynthesisUtterance(plain(t)),
-        v = voice();
-      if (v) u.voice = v;
+      const u = new SpeechSynthesisUtterance(plain(t));
+      // 아이폰은 목록에 있어도 받지 않은 목소리가 있어 고르면 소리가 안 날 수 있다. 기본 영어 목소리를 쓴다
+      if (!WEB) {
+        const v = voice();
+        if (v) u.voice = v;
+      }
       u.lang = 'en-US';
       u.rate = 0.92;
+      if (speechSynthesis.paused) speechSynthesis.resume(); // 앱을 내렸다 올리면 멈춘 채로 남을 때가 있다
       speechSynthesis.speak(u);
     };
+    // 아이폰에서 읽던 것을 멈춘 직후에 읽으면 함께 버려지므로 아주 잠깐 둔다
+    if (WEB && was) {
+      wait = setTimeout(go, 120);
+      return;
+    }
     // 목소리 목록은 앱이 켜진 뒤 조금 늦게 온다. 그 전에 읽으면 맥이 엉뚱한 목소리로 읽으므로 잠깐 기다린다.
     // 아이폰은 누른 순간에 읽어야 소리가 나고 기본 목소리도 자연스러워서 기다리지 않는다.
     const until = Date.now() + 3000,
@@ -1464,9 +1494,11 @@
       )
       .join('\r\n');
 
+  let keepTok = 0; // 보던 자리 되돌리기 예약. 다음 그리기가 오면 앞의 예약은 버린다
   function show(top) {
     const id = document.activeElement?.id,
-      at = document.activeElement?.selectionStart;
+      at = document.activeElement?.selectionStart,
+      tok = ++keepTok;
     for (const t of ['today', 'quiz', 'words', 'keys']) {
       const b = $('n-' + t);
       U.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
@@ -1475,10 +1507,21 @@
     $('n-quiz').innerHTML = '문제' + (n ? `<em>${n}</em>` : '');
     if (!S.ready) return;
     if (top) U.trPeek.clear();
-    const sy = main.querySelector('.side')?.scrollTop;
+    const sy = main.querySelector('.side')?.scrollTop,
+      my = main.scrollTop;
     main.innerHTML = '' + { today: vToday, quiz: vQuiz, words: vWords, keys: vKeys }[U.tab]();
     if (top) main.scrollTop = 0;
-    else if (sy && main.querySelector('.side')) main.querySelector('.side').scrollTop = sy;
+    else {
+      // 아이폰 Safari는 내용을 통째로 바꾸면 스크롤을 맨 위로 돌려 놓을 때가 있다. 보던 자리를 지킨다
+      if (main.scrollTop !== my) main.scrollTop = my;
+      if (sy && main.querySelector('.side')) main.querySelector('.side').scrollTop = sy;
+      // 한 박자 늦게 맨 위로 튀는 경우도 막는다. 그린 뒤에 일부러 옮긴 자리(scrollIntoView 등)를 기준으로 삼는다
+      queueMicrotask(() => {
+        const y = main.scrollTop;
+        const fix = () => tok === keepTok && main.scrollTop === 0 && (main.scrollTop = y);
+        if (y > 0) requestAnimationFrame(() => (fix(), requestAnimationFrame(fix)));
+      });
+    }
     sayCard();
     if (id && id !== 'main') {
       $(id)?.focus({ preventScroll: true });

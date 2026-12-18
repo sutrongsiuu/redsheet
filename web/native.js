@@ -284,7 +284,10 @@
       up ? root.style.setProperty('--vh', vv.height + 'px') : root.style.removeProperty('--vh');
       if (up) {
         scrollTo(0, 0);
-        document.activeElement?.scrollIntoView?.({ block: 'nearest' });
+        const a = document.activeElement;
+        // 문제를 푸는 중이면 문제가 맨 위에 보이게 한 뒤 입력칸을 맞춘다
+        if (a?.closest?.('.q')) document.getElementById('main').scrollTop = 0;
+        a?.scrollIntoView?.({ block: 'nearest' });
       }
     };
     vv.addEventListener('resize', fit);

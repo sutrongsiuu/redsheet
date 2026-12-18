@@ -1,8 +1,8 @@
 {
-  "version": "1.0.7",
-  "file": "app-1.0.7.json",
-  "sha256": "4a8a4e9bde437036a0f9029aa6606b06f62c8b3adcda992df619251f135261d2",
-  "sig": "BHFxCBy3iNx4FR2w7X80FcxXC1WAexTiPwIWfdlaXWagKTi7GIly4yH2JzYFYgqiRxhMyzIdKO5YttR4srfzAQ==",
-  "notes": "아이폰, 아이패드 앱 첫 공개",
-  "date": "2026-12-18T13:25:45.796Z"
+  "version": "1.0.8",
+  "file": "app-1.0.8.json",
+  "sha256": "3e31bec76a931e0be7315a3074bc97903514f2dce0b10221807eca67399d920b",
+  "sig": "ckII0op9EHJI7ZDH26UgQldEUAIekQ1HTjF7qn91isY03yAGAFQWSudH9M+t8QykxX7nRu4P+hjslUA5u9rBCA==",
+  "notes": "아이폰: 단어장 스크롤 튐 고침, 발음과 정답 소리(무음 스위치에서도), 카드가 휴대폰 화면에 맞게, 철자 문제가 자판 위에 보이게",
+  "date": "2026-12-18T14:30:21.309Z"
 }

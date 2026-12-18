@@ -2,7 +2,7 @@
 // 아이폰, 아이패드 앱에서 main.js와 preload.js를 대신하는 부분: 저장, API 키, API 호출, 기기 연동, 업데이트.
 // 이 기기의 IndexedDB에 저장하고, 키와 토큰은 이 기기에서만 쓸 수 있는 암호 열쇠로 잠가 둔다.
 {
-  const VERSION = '1.0.7'; // tools/web.js가 넣는다
+  const VERSION = '1.0.8'; // tools/web.js가 넣는다
   const root = document.documentElement;
   root.classList.add('web');
 
@@ -284,7 +284,10 @@
       up ? root.style.setProperty('--vh', vv.height + 'px') : root.style.removeProperty('--vh');
       if (up) {
         scrollTo(0, 0);
-        document.activeElement?.scrollIntoView?.({ block: 'nearest' });
+        const a = document.activeElement;
+        // 문제를 푸는 중이면 문제가 맨 위에 보이게 한 뒤 입력칸을 맞춘다
+        if (a?.closest?.('.q')) document.getElementById('main').scrollTop = 0;
+        a?.scrollIntoView?.({ block: 'nearest' });
       }
     };
     vv.addEventListener('resize', fit);
