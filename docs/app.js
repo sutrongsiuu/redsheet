@@ -144,42 +144,58 @@
       if (actx.state !== 'running') actx.resume(); // 아이폰은 앱을 내렸다 올리면 'interrupted'가 된다
     } catch {}
   };
-  // 아이폰은 audioSession이 playback이어도 발음(SpeechSynthesis)에는 안 먹어서
-  // 발음하는 동안 Web Audio로 안 들리는 작은 소리를 함께 흘려 미디어 세션을 붙잡는다
-  let hold = null;
-  const holdOn = () => {
-    if (!WEB || hold) return;
-    wake();
-    if (!actx || actx.state !== 'running') return;
-    try {
-      const buf = actx.createBuffer(1, Math.max(1, Math.floor(actx.sampleRate * 0.25)), actx.sampleRate),
-        d = buf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.sin((i / actx.sampleRate) * Math.PI * 80) * 0.0005;
-      const src = actx.createBufferSource();
-      src.buffer = buf;
-      src.loop = true;
-      src.connect(actx.destination);
-      src.start();
-      hold = src;
-    } catch {}
+  // 아이폰 무음 스위치에서도 소리가 나게 한다.
+  //  1) audioSession = 'playback' (iOS 17+): <audio>와 Web Audio 소리가 무음에서도 난다.
+  //  2) 늘 조용히 재생되는 <audio>: 이 미디어 재생을 뒤에 깔아 두면 SpeechSynthesis도 함께 깨어나
+  //     무음 스위치가 켜져 있어도 발음이 들린다. Web Audio만으로는 아이폰에서 발음이 안 잡혔다
+  let silentAudio = null;
+  const silentWav = () => {
+    // 10초짜리 무음 PCM wav를 만들어 반복 재생한다
+    const sr = 8000,
+      n = sr * 10,
+      buf = new ArrayBuffer(44 + n * 2),
+      dv = new DataView(buf),
+      bs = new Uint8Array(buf),
+      ws = (o, s) => { for (let i = 0; i < s.length; i++) bs[o + i] = s.charCodeAt(i); };
+    ws(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true);
+    ws(8, 'WAVEfmt '); dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    ws(36, 'data'); dv.setUint32(40, n * 2, true);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
   };
-  const holdOff = () => {
-    if (!hold) return;
-    try { hold.stop(); hold.disconnect(); } catch {}
-    hold = null;
+  const holdOn = () => {
+    if (!WEB) return;
+    if (!silentAudio) {
+      silentAudio = new Audio(silentWav());
+      silentAudio.loop = true;
+      silentAudio.volume = 0;
+      silentAudio.preload = 'auto';
+    }
+    silentAudio.play().catch(() => {});
+  };
+  const holdOff = () => silentAudio?.pause();
+  const toPlayback = () => {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   };
   if (WEB) {
     // 아이폰은 무음 스위치가 켜져 있으면 웹 앱 소리(정답 소리, 발음)를 끈다. 동영상 앱처럼 소리가 나게 한다
-    try {
-      if (navigator.audioSession) navigator.audioSession.type = 'playback';
-    } catch {}
-    // 아이폰은 손가락으로 누른 순간에 깨운 소리 장치만 쓸 수 있다. 처음 누를 때 깨워 두면 자판의 확인으로 맞혀도 소리가 난다
+    toPlayback();
+    // 아이폰은 손가락으로 누른 순간에 깨운 소리 장치만 쓸 수 있다. 처음 누를 때 깨워 두면 자판의 확인으로 맞혀도 소리가 난다.
+    // 무음 <audio>도 이 순간에만 재생을 시작할 수 있다
     const first = () => {
       wake();
+      holdOn();
       if (actx?.state === 'running') for (const k of ['touchend', 'pointerup', 'keydown']) removeEventListener(k, first, true);
     };
     for (const k of ['touchend', 'pointerup', 'keydown']) addEventListener(k, first, true);
-    document.addEventListener('visibilitychange', () => !document.hidden && actx && actx.state !== 'running' && wake());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return holdOff();
+      if (actx && actx.state !== 'running') wake();
+      toPlayback();
+      holdOn();
+    });
   }
   const ding = (test) => {
     if ((!SND.on && !test) || !(SND.vol > 0)) return;
@@ -623,20 +639,19 @@
     clearTimeout(wait);
     wait = 0;
     if (busySay()) speechSynthesis.cancel();
-    holdOff();
   };
   const say = (t) => {
     const was = busySay();
     hush();
     const go = () => {
       wait = 0;
+      // 무음 <audio>가 혹시 멈춰 있으면 다시 켠다. 켜 둬야 발음이 무음 스위치에서도 난다
+      holdOn();
       const u = new SpeechSynthesisUtterance(plain(t));
       const v = voice();
       if (v) u.voice = v;
       u.lang = 'en-US';
       u.rate = 0.92;
-      holdOn(); // 무음 스위치에서도 소리가 나게 미디어 세션을 붙잡아 둔다
-      u.onend = u.onerror = holdOff;
       if (speechSynthesis.paused) speechSynthesis.resume(); // 앱을 내렸다 올리면 멈춘 채로 남을 때가 있다
       speechSynthesis.speak(u);
     };
