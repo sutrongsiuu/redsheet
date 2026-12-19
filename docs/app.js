@@ -3167,6 +3167,12 @@
     U.dx = 0;
   }, { passive: false });
   document.addEventListener('touchcancel', () => { restoreY(); drop1(); });
+  // 휴대폰 카드 화면에서는 스테이지가 메인에 꼭 맞아 세로 스크롤이 필요 없다. 그래도 아이폰이
+  // 눌린 단추를 화면에 맞추려 메인을 살짝 아래로 밀어 두는 일이 있는데, 그러면 카드가 조금씩 위로 올라간다.
+  // 손가락이 닿지 않은 때에 밀려 있으면 바로 되돌린다
+  main.addEventListener('scroll', () => {
+    if (narrow.matches && !sw && !U.dx && $('stage') && main.scrollTop) main.scrollTop = 0;
+  }, { passive: true });
   document.addEventListener('scroll', hideP, true);
   addEventListener('resize', hideP);
   /* 다음 빈 칸으로 간다. 없으면 맨 아래에 만든다 */

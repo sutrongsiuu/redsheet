@@ -1,8 +1,8 @@
 {
-  "version": "1.0.20",
-  "file": "app-1.0.20.json",
-  "sha256": "6ce398caecd34837f91f16ac36edecb9ed93165c30e89dfd6d217f0ceae92da5",
-  "sig": "S3j8RlOh7Plo+7LeUzpyPFQq5gC7RFS3efKV/YnVaPIqgs2HYPj/+byfT7pTfqBbry84IP05ZyA6sc5zvcSeBw==",
-  "notes": "시트를 여닫을 때 아이폰이 눌린 단추를 화면에 맞추려 메인을 조금씩 내려 카드가 위로 밀리던 것을, 여닫은 다음 프레임에 맨 위로 되돌려 멈춤",
-  "date": "2026-12-19T12:58:22.850Z"
+  "version": "1.0.21",
+  "file": "app-1.0.21.json",
+  "sha256": "31217ef4c3ca5644c6d24800fc21fd5b0609eb9861d4cd2fd3ab7253210be065",
+  "sig": "zsef/bBOwUOWiyoeGjgWCLLdx6FpLDCUfgkB3fiw/butLKiudzlms2yedmOOf0vO8J/qarIKEEou8idTResSBg==",
+  "notes": "시트 여닫을 때 바와 영단어 사이 공백을 없애고, 아이폰이 눌린 단추를 화면에 맞추려 메인을 살짝 내려 카드가 조금씩 위로 밀리던 것도 스크롤 밀림이 들어오면 바로 맨 위로 되돌려 완전히 멈춤",
+  "date": "2026-12-19T13:04:02.403Z"
 }
