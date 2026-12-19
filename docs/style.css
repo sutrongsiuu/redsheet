@@ -559,8 +559,11 @@ main {
     min-height: 100cqh;
     max-height: 100cqh;
   }
-  #stage {
-    overflow: clip visible; /* 옆으로 날아가는 카드만 자르고 아래로는 자르지 않는다 */
+  /* 옆 목록은 가린다. 작은 화면에서 카드가 꼭 맞고 메인이 세로로 밀리지 않게.
+     주·진행·단어 목록은 단어장 탭에서 볼 수 있다. 이 옆 목록이 밑에 있으면
+     시트를 열었을 때 메인 스크롤이 위아래로 흔들리는 일이 생긴다 */
+  .today.two > .side {
+    display: none;
   }
   #stage > .front {
     flex: 1 1 auto;

@@ -1,8 +1,8 @@
 {
-  "version": "1.0.12",
-  "file": "app-1.0.12.json",
-  "sha256": "eddf70005aa7c21a6095734eedf654cc3ad3bf9e00d0d6f024d0eba76c0f8b33",
-  "sig": "K7AF0cZKc1LLPqEedMv1AUy+MKZFgXAGV6Mvfo7jMycQgKUwWC88AU7SN/lxwazsuejFJRf+7RdBm/7dJlzyDg==",
-  "notes": "아이폰 무음 스위치에서도 발음 소리가 나게 함",
-  "date": "2026-12-19T09:00:45.370Z"
+  "version": "1.0.13",
+  "file": "app-1.0.13.json",
+  "sha256": "c2a55013ec28a8443029453abda542c7a403353c65738cfad0b1f29a2bdcdeb6",
+  "sig": "rFRkpkgeWEdVhOuKcCZ50w4DU1qDK6TegXj9tkwyz9wkKuO9PsHGev+n32GfLza0mRh+rQgyuHQeJPPHB5PsDg==",
+  "notes": "작은 아이폰에서 시트를 눌렀을 때 스크롤이 위아래로 흔들리던 것 고침, 오늘 탭 옆 목록은 작은 화면에서 숨겨 카드가 꼭 맞게",
+  "date": "2026-12-19T09:24:11.679Z"
 }
