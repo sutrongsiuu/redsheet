@@ -1043,7 +1043,11 @@
       z.qs.push(n); // 틀린 문제는 맨 뒤로 보낸다
     }
     show();
-    if (q.t === 'spell') say(q.w.w); // 철자 쓰기는 풀면 바로 발음을 들려 준다
+    // 철자 쓰기는 풀면 발음을 들려 준다. 맞아서 효과음이 울릴 때는 그 다음에 발음이 나오게 한다
+    if (q.t === 'spell') {
+      if (ok && SND.on && SND.vol > 0) setTimeout(() => say(q.w.w), 900);
+      else say(q.w.w);
+    }
     $('nx')?.focus({ preventScroll: true });
     $('nx')?.scrollIntoView({ block: 'nearest' });
   };

@@ -2,7 +2,7 @@
 // 아이폰, 아이패드 앱에서 main.js와 preload.js를 대신하는 부분: 저장, API 키, API 호출, 기기 연동, 업데이트.
 // 이 기기의 IndexedDB에 저장하고, 키와 토큰은 이 기기에서만 쓸 수 있는 암호 열쇠로 잠가 둔다.
 {
-  const VERSION = '1.0.23'; // tools/web.js가 넣는다
+  const VERSION = '1.0.24'; // tools/web.js가 넣는다
   const root = document.documentElement;
   root.classList.add('web');
 
@@ -294,9 +294,13 @@
     if (up) {
       scrollTo(0, 0);
       const a = document.activeElement;
-      // 문제를 푸는 중이면 문제가 맨 위에 보이게 한 뒤 입력칸을 맞춘다
-      if (a?.closest?.('.q')) document.getElementById('main').scrollTop = 0;
-      a?.scrollIntoView?.({ block: 'nearest' });
+      // 문제 풀기(.q)는 레이아웃이 자판 위 높이에 꼭 맞춰져 있다. 맨 위에서 시작하고 입력칸을 맞춘다
+      if (a?.closest?.('.q')) {
+        document.getElementById('main').scrollTop = 0;
+        a?.scrollIntoView?.({ block: 'nearest' });
+      }
+      // 그 밖의 입력칸은 아이폰이 저절로 자리를 맞춰 준다. 우리가 또 scrollIntoView를 부르면
+      // nearest가 입력칸을 뷰포트 '아래 끝'에 붙이면서 메인이 끝까지 내려가는 일이 생긴다
     }
   };
   document.addEventListener('focusin', fit);
