@@ -643,6 +643,13 @@ main {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* 오늘 탭 주제 라벨은 작고 깔끔하게. 큰 탭은 아니고 묶음 이름을 보여 주는 정도 */
+.topb .tabs .chip {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
 /* 앞면과 뜻이 남는 높이를 나눠 갖되, 내용보다 길어지지 않게 한다 */
 #stage {
   display: flex;
@@ -662,7 +669,9 @@ main {
   background: var(--bg);
   box-shadow: 0 6px 30px #00000038;
   transform-origin: 50% 130%;
-  animation: fly 0.36s cubic-bezier(0.45, 0.05, 0.75, 0.6) forwards;
+  /* backwards: 처음 그릴 때부터 from 자리에서 시작한다. 없으면 한 프레임 정상 자리에서 그려진
+     다음 from으로 뛰어 보여 깜빡인다 */
+  animation: fly 0.36s cubic-bezier(0.45, 0.05, 0.75, 0.6) both;
 }
 .fly.l {
   --to: -1;
@@ -703,7 +712,9 @@ main {
   }
 }
 .rise > .front > :not(.prog) {
-  animation: rise 0.36s ease-out;
+  /* backwards: 애니메이션이 시작되기 전에도 from 상태(살짝 아래)를 쓴다.
+     없으면 한 프레임 제자리에서 그려진 뒤 from으로 뛰어 위아래로 튀어 보인다 */
+  animation: rise 0.36s ease-out backwards;
 }
 @keyframes rise {
   from {
@@ -714,7 +725,7 @@ main {
 /* 이전 카드로 돌아올 때 */
 .backin > .front > :not(.prog),
 .backin > .back {
-  animation: backin 0.28s ease-out;
+  animation: backin 0.28s ease-out backwards;
 }
 @keyframes backin {
   from {

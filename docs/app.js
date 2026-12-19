@@ -2120,6 +2120,7 @@
   /* 카드의 시트를 치우거나 다시 덮는다 */
   let st = 0;
   const deck = () => (U.tab !== 'quiz' ? U.deck : U.quiz?.card && !U.quiz.end ? U.quiz : null);
+  const narrow = matchMedia('(max-width: 759px)');
   const flip = (v) => {
     const k = deck();
     k.open = v;
@@ -2127,6 +2128,10 @@
     $('stage').classList.toggle('open', v);
     $('stage').querySelector('.sheet').setAttribute('aria-label', sheetL(k));
     clearTimeout(st);
+    // 전체 다시 그리기는 옆 목록(큰 화면)에서 지금 카드 줄의 가림 상태를 바꾸기 위한 것이다.
+    // 작은 화면에서는 옆 목록이 숨어 있어 다시 그릴 필요가 없다. 다시 그리면
+    // main.innerHTML이 통째로 바뀌며 아이폰 사파리에서 순간적으로 위아래로 튀어 보인다
+    if (narrow.matches) return;
     st = setTimeout(() => {
       if ($('stage')) show();
     }, 430);
