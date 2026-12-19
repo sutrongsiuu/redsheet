@@ -1,13 +1,13 @@
 'use strict';
 // 아이폰 앱을 인터넷 없이도 열리게 하고, 새 버전을 미리 받아 두는 부분. 아래 세 줄은 tools/web.js가 채운다.
-const VERSION = '1.0.11';
-const NOTES = '카드를 가로로 밀 때 세로 스크롤이 흔들리거나 시트를 누를 때 스크롤이 움직이던 것 고침';
+const VERSION = '1.0.12';
+const NOTES = '아이폰 무음 스위치에서도 발음 소리가 나게 함';
 const FILES = {
   "index.html": "6f119afef2047982ab9c63d372eb713a2e31288430b3fb636649f938ec7bcb12",
-  "native.js": "6f687b942be558d14c9a0ac3143862b135f16e1ba45607b16fe05e7998bc7509",
+  "native.js": "ba6b40cb693fdc363f3856fe81b0d2552278057c72199a330ab3008f36385177",
   "manifest.webmanifest": "dd9a9c89be429ea60ec55b5ffdfe2071ef38edd426f9daedbd1f705fa63ae553",
   "fonts/fonts.css": "2a2fa14fc32a880f2c992fa7de878f76a652b38aace2116f91417fceaed1fc90",
-  "app.js": "23573c3945afac12467752a9f769246aed0e4c8f7d061c0f4315545803551a4c",
+  "app.js": "4df51be5beb5e164a4b2a74b1351e3758fb2aaf268b2178d403fb09419483a5a",
   "api.js": "1e34207329a1d27a1d57c92f36da7b1edf28a60ed945628fe8146f8e370e493b",
   "sync.js": "4e3935b15f8a351b06a7101717fd4f092d913b64ed04c22e4e6315596cf6e747",
   "qr.js": "ce683675d553b9548cb470ba7991054cf8b6b2bfd48d837236482f0ad88d1501",

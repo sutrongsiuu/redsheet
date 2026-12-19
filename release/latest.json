@@ -1,8 +1,8 @@
 {
-  "version": "1.0.11",
-  "file": "app-1.0.11.json",
-  "sha256": "984ad2b7ed9990644a3520c71e38f739e4947022d1f084f80561332cfc94d8dc",
-  "sig": "nZxs/4EO6pFILmlj5wlMzV/38paMKzuVAC8UFFSI+j7EvUIrs4J2FwFPyYl38Hc+ToAP3R7cQNkZDrb85J7YCw==",
-  "notes": "카드를 가로로 밀 때 세로 스크롤이 흔들리거나 시트를 누를 때 스크롤이 움직이던 것 고침",
-  "date": "2026-12-19T08:15:08.781Z"
+  "version": "1.0.12",
+  "file": "app-1.0.12.json",
+  "sha256": "eddf70005aa7c21a6095734eedf654cc3ad3bf9e00d0d6f024d0eba76c0f8b33",
+  "sig": "K7AF0cZKc1LLPqEedMv1AUy+MKZFgXAGV6Mvfo7jMycQgKUwWC88AU7SN/lxwazsuejFJRf+7RdBm/7dJlzyDg==",
+  "notes": "아이폰 무음 스위치에서도 발음 소리가 나게 함",
+  "date": "2026-12-19T09:00:45.370Z"
 }

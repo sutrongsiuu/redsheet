@@ -144,6 +144,30 @@
       if (actx.state !== 'running') actx.resume(); // 아이폰은 앱을 내렸다 올리면 'interrupted'가 된다
     } catch {}
   };
+  // 아이폰은 audioSession이 playback이어도 발음(SpeechSynthesis)에는 안 먹어서
+  // 발음하는 동안 Web Audio로 안 들리는 작은 소리를 함께 흘려 미디어 세션을 붙잡는다
+  let hold = null;
+  const holdOn = () => {
+    if (!WEB || hold) return;
+    wake();
+    if (!actx || actx.state !== 'running') return;
+    try {
+      const buf = actx.createBuffer(1, Math.max(1, Math.floor(actx.sampleRate * 0.25)), actx.sampleRate),
+        d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.sin((i / actx.sampleRate) * Math.PI * 80) * 0.0005;
+      const src = actx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.connect(actx.destination);
+      src.start();
+      hold = src;
+    } catch {}
+  };
+  const holdOff = () => {
+    if (!hold) return;
+    try { hold.stop(); hold.disconnect(); } catch {}
+    hold = null;
+  };
   if (WEB) {
     // 아이폰은 무음 스위치가 켜져 있으면 웹 앱 소리(정답 소리, 발음)를 끈다. 동영상 앱처럼 소리가 나게 한다
     try {
@@ -582,6 +606,7 @@
     clearTimeout(wait);
     wait = 0;
     if (busySay()) speechSynthesis.cancel();
+    holdOff();
   };
   const say = (t) => {
     const was = busySay();
@@ -593,6 +618,8 @@
       if (v) u.voice = v;
       u.lang = 'en-US';
       u.rate = 0.92;
+      holdOn(); // 무음 스위치에서도 소리가 나게 미디어 세션을 붙잡아 둔다
+      u.onend = u.onerror = holdOff;
       if (speechSynthesis.paused) speechSynthesis.resume(); // 앱을 내렸다 올리면 멈춘 채로 남을 때가 있다
       speechSynthesis.speak(u);
     };
