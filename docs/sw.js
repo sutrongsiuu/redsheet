@@ -1,13 +1,13 @@
 'use strict';
 // 아이폰 앱을 인터넷 없이도 열리게 하고, 새 버전을 미리 받아 두는 부분. 아래 세 줄은 tools/web.js가 채운다.
-const VERSION = '1.0.24';
-const NOTES = '철자 쓰기에서 맞췄을 때 효과음이 다 울린 뒤 발음이 나오도록 하고, 문제 풀기 밖 입력칸에서는 scrollIntoView를 빼서 메인이 끝까지 내려가는 일을 막음';
+const VERSION = '1.0.25';
+const NOTES = '모든 단어 다시에서 고른 문제 종류로 못 나오던 단어들(예: 빈칸 표시가 없는 단어)이 몰래 빠지던 것을 고침: 이제 섞여 들어오면 철자 쓰기로 돌려 모든 문제가 빠짐없이 나온다';
 const FILES = {
   "index.html": "6f119afef2047982ab9c63d372eb713a2e31288430b3fb636649f938ec7bcb12",
-  "native.js": "2cb9da9a82952628d605b59d516c5b90addb7507d4f9df3decc1275f14e77f8d",
+  "native.js": "d8d08044b717c736a0e2f11ee5b0316e7c2939613951d3f08a139bca67458b52",
   "manifest.webmanifest": "dd9a9c89be429ea60ec55b5ffdfe2071ef38edd426f9daedbd1f705fa63ae553",
   "fonts/fonts.css": "2a2fa14fc32a880f2c992fa7de878f76a652b38aace2116f91417fceaed1fc90",
-  "app.js": "83b5dc74f0feaa6f1c3ecca323264ddc8ce6545456f810548b3d2ecd79aa4ca2",
+  "app.js": "4fa906ca8b5158e4f8f35d680e7960282da120d8b0ae4c1b2688b344b7ece438",
   "api.js": "1e34207329a1d27a1d57c92f36da7b1edf28a60ed945628fe8146f8e370e493b",
   "sync.js": "4e3935b15f8a351b06a7101717fd4f092d913b64ed04c22e4e6315596cf6e747",
   "qr.js": "ce683675d553b9548cb470ba7991054cf8b6b2bfd48d837236482f0ad88d1501",

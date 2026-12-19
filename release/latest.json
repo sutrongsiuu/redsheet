@@ -1,8 +1,8 @@
 {
-  "version": "1.0.24",
-  "file": "app-1.0.24.json",
-  "sha256": "6368cab5aceebdef219a4b228d3bde80a216ce5863b4b2911a078ba7392f1673",
-  "sig": "c1r3Um4RBs9Nx0uAPT9UmOs/zRLnGahq9VE5Nc3/eFU3lpg973PZwG1VKmzsuAWFQ2da8RQ9RLgzF25uZuk+Cw==",
-  "notes": "철자 쓰기에서 맞췄을 때 효과음이 다 울린 뒤 발음이 나오도록 하고, 문제 풀기 밖 입력칸에서는 scrollIntoView를 빼서 메인이 끝까지 내려가는 일을 막음",
-  "date": "2026-12-19T13:43:58.092Z"
+  "version": "1.0.25",
+  "file": "app-1.0.25.json",
+  "sha256": "84ccd18048a641a28dc5f7f62b623067b4b2291ca51b2ad16e242174e3996369",
+  "sig": "leO19Uq2XL274WXFrXsZ2V/tqdoRpUQjt68Tjt7GHZZQiU3qnf5rqscTEtUn1QopEw/qf8gzf9jU+oR2EwGbAQ==",
+  "notes": "모든 단어 다시에서 고른 문제 종류로 못 나오던 단어들(예: 빈칸 표시가 없는 단어)이 몰래 빠지던 것을 고침: 이제 섞여 들어오면 철자 쓰기로 돌려 모든 문제가 빠짐없이 나온다",
+  "date": "2026-12-19T14:41:23.332Z"
 }

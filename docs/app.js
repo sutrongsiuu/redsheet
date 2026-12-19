@@ -205,10 +205,16 @@
       holdOn();
     });
   }
-  const ding = (test) => {
+  const ding = async (test) => {
     if ((!SND.on && !test) || !(SND.vol > 0)) return;
     try {
-      wake();
+      actx ??= new (window.AudioContext || window.webkitAudioContext)();
+      // 아이폰은 발음을 읽은 뒤 오디오 장치가 'interrupted'로 빠진다. resume()은 Promise라
+      // 바로 안 돌아오므로, 깨어난 것을 확인한 뒤에 오실레이터를 예약해야 소리가 난다
+      if (actx.state !== 'running') {
+        try { await actx.resume(); } catch {}
+        if (actx.state !== 'running') return;
+      }
       const t0 = actx.currentTime + 0.02,
         out = actx.createGain();
       out.gain.value = 0.32 * SND.vol * SND.vol; // 귀에 들리는 크기가 고르게 늘도록
@@ -896,6 +902,8 @@
     }</section>`;
   };
   const mk = (w, t, pool) => {
+    // 모든 문제 다시에서 섞여 들어온 단어가 빈칸으로 못 나오면 철자 쓰기로 돌려 빠짐없이 나오게 한다
+    if (t === 'blank' && !/\*[^*]+\*/.test(w.ex)) t = 'spell';
     const f = t === 'blank' ? 'w' : 'ko',
       seen = new Set([norm(w.w)]),
       ks = new Set([w[f]]);
@@ -910,8 +918,9 @@
     if (t !== 'spell' && !ot.length) t = 'spell';
     return { w, t, f, os: t === 'spell' ? null : shuf([w, ...ot]), a: null };
   };
-  const begin = (ws, max = 20, t = qtype()) => {
-    ws = shuf(fit(ws, t)).slice(0, max);
+  // raw: 모든 문제 다시에서 쓴다. 이미 고른 단어라 종류로 거르거나 수를 줄이지 않고 그대로 낸다
+  const begin = (ws, max = 20, t = qtype(), raw = false) => {
+    ws = raw ? shuf(ws) : shuf(fit(ws, t)).slice(0, max);
     if (!ws.length) return toast('이 종류로 낼 수 있는 단어가 없어요.');
     const pool = all(),
       z = { t, i: 0, n: ws.length, right: 0, miss: [], ids: new Set(ws.map((w) => w.s.id)), keys: ws.map((w) => w.key) };
@@ -1066,10 +1075,7 @@
   const vRedo = (z) => {
     const ws = redoWs(z);
     return `<div class="redo" role="group" aria-labelledby="redo-t"><div class="rh"><button class="ic" data-a="redo" data-v="" aria-label="뒤로">${I.prev}</button><b id="redo-t">${z.redo === 'miss' ? (z.card ? '다시 볼' : '틀린') : '모든'} 단어 ${ws.length}개를 어떤 문제로 풀까요?</b></div><div class="qk">${types()
-      .map(([t, v]) => {
-        const m = fit(ws, t).length;
-        return `<button id="rd-${t}" data-a="redogo" data-v="${t}" ${m ? '' : 'disabled'}>${v}${m < ws.length ? `<small>${m ? `${m}개만 낼 수 있어요` : '낼 수 없어요'}</small>` : ''}</button>`;
-      })
+      .map(([t, v]) => `<button id="rd-${t}" data-a="redogo" data-v="${t}">${v}</button>`)
       .join('')}</div></div>`;
   };
   const vRes = (z) => {
@@ -2585,7 +2591,7 @@
     },
     redogo: (t) => {
       const ws = redoWs(U.quiz);
-      if (ws.length) begin(ws, Infinity, t);
+      if (ws.length) begin(ws, Infinity, t, true);
     },
     duego: () => begin(scopes().due),
     endq: () => {
