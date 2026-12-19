@@ -616,7 +616,16 @@ main {
     transform: translateY(calc(100% - 36px));
   }
   #stage > .act {
-    padding-block: 8px;
+    padding-block: 6px;
+  }
+  /* 휴대폰에서 외웠어요·다시 볼래요 단추를 손가락에 꼭 맞을 만큼만 낮춰 카드 공간을 넓힌다 */
+  #stage > .act .b {
+    min-height: 44px;
+    padding: 6px 16px;
+  }
+  /* 밑의 네 탭도 같이 낮춰 카드 쪽 공간을 늘린다 */
+  nav button {
+    min-height: 48px;
   }
 }
 
@@ -1297,13 +1306,18 @@ div.tr {
 }
 .fb .right {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
 .fb .right b {
   font-size: 22px;
   color: var(--ok);
+}
+.fb .right .ic {
+  width: 36px;
+  height: 36px;
+  color: var(--pen);
 }
 /* 다시 풀 문제 종류 */
 .redo {

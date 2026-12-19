@@ -1,17 +1,17 @@
 'use strict';
 // 아이폰 앱을 인터넷 없이도 열리게 하고, 새 버전을 미리 받아 두는 부분. 아래 세 줄은 tools/web.js가 채운다.
-const VERSION = '1.0.22';
-const NOTES = '휴대폰 카드 화면에서 메인을 아예 잠궈 아이폰이 메인을 밀어 카드가 위로 올라가는 일을 뿌리까지 막고, 뜻 위의 여백도 없애 시트가 영단어 묶음 바로 아래에서 시작';
+const VERSION = '1.0.23';
+const NOTES = '휴대폰에서 외웠어요·다시 볼래요 단추를 손가락에 꼭 맞을 만큼만 줄이고, 밑의 네 탭도 낮춰 카드 쪽 공간을 넓힘';
 const FILES = {
   "index.html": "6f119afef2047982ab9c63d372eb713a2e31288430b3fb636649f938ec7bcb12",
-  "native.js": "684070bca59f538b010d3cea09e44e354f7abd42506d124a492b62cd75782113",
+  "native.js": "ed6276d54f535d55efaee5ef10af7968610cb87eb374702d98054447d73cf444",
   "manifest.webmanifest": "dd9a9c89be429ea60ec55b5ffdfe2071ef38edd426f9daedbd1f705fa63ae553",
   "fonts/fonts.css": "2a2fa14fc32a880f2c992fa7de878f76a652b38aace2116f91417fceaed1fc90",
-  "app.js": "89b5862ec48c1d0dfb6c31324d5abfebfd0ba8f4c88929e1a8e969e1aae68db1",
+  "app.js": "8add910e135102dc2245cf0a34fe6ca1e9ab47fa0d4083f51e739f9c12f38a05",
   "api.js": "1e34207329a1d27a1d57c92f36da7b1edf28a60ed945628fe8146f8e370e493b",
   "sync.js": "4e3935b15f8a351b06a7101717fd4f092d913b64ed04c22e4e6315596cf6e747",
   "qr.js": "ce683675d553b9548cb470ba7991054cf8b6b2bfd48d837236482f0ad88d1501",
-  "style.css": "0cfe77f0a5ab895ec08385dcc7a0e206bf2205a4513befb01acdf0fdf9da2cd0",
+  "style.css": "b5a558cee3f285f6d9b9c9c955fbec60e8fccd958e4afd2843fafd83ccf8619b",
   "icon-180.png": "549aa60f12f2432b902f2427a2f85ac9eebc3f35f37f9b6b89a4b76106eb027a",
   "icon-192.png": "f7bca98e7f6cfb7a3c000a262315a1ebad6ffcc092dde29850a2f9fb59200b1a",
   "icon-512.png": "e5a29870f72780db42962c6d68ca643e4cb9905861b886639a505a45832fc2a1"

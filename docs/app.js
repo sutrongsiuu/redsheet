@@ -991,7 +991,7 @@
       : dn
         ? ''
         : `<form class="sp" data-f="spell"><input id="sp" lang="en" aria-label="영어 단어" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="b p">확인</button></form>`;
-    return `<section class="q pad"><div class="prog"><button class="ic" data-a="quit" aria-label="그만 풀기">${I.x}</button>${progH(z.i, z.qs.length)}</div><div class="ask">${head}</div><div style="display:grid;gap:14px">${bodyH}${dn ? `${q.t === 'mean' ? `<p class="sr" role="status">${q.ok ? '맞았어요' : `정답은 ${esc(w.ko)}`}</p>` : q.t === 'listen' ? `<div class="fb" role="status"><p><b lang="en">${esc(w.w)}</b></p></div>` : `${q.t === 'spell' ? spellH(q, w) : ''}<div class="fb" role="status">${q.t === 'spell' ? (q.ok ? '<p class="sr">맞았어요</p>' : `<p class="right"><span class="mut">${q.near ? '아까워요, 정답은' : '정답'}</span><b lang="en">${esc(w.w)}</b></p>`) : `${q.ok ? '<h3>맞았어요</h3>' : ''}<p>${q.ok ? '' : '<span class="mut">정답</span> '}<b lang="en">${esc(w.w)}</b></p>`}<div class="pen sns">${senH(w)}</div>${q.t === 'blank' ? `<p lang="en">${esc(w.en)}</p>` : w.ex ? `<p lang="en">${exH(w.ex)}</p>${trH(w)}` : ''}</div>`}<button class="b p" id="nx" data-a="nextq">${z.i + 1 < z.qs.length ? '다음 문제' : '결과 보기'}</button>` : q.os ? '' : '<button class="b" data-a="giveup">모르겠어요</button>'}</div></section>`;
+    return `<section class="q pad"><div class="prog"><button class="ic" data-a="quit" aria-label="그만 풀기">${I.x}</button>${progH(z.i, z.qs.length)}</div><div class="ask">${head}</div><div style="display:grid;gap:14px">${bodyH}${dn ? `${q.t === 'mean' ? `<p class="sr" role="status">${q.ok ? '맞았어요' : `정답은 ${esc(w.ko)}`}</p>` : q.t === 'listen' ? `<div class="fb" role="status"><p><b lang="en">${esc(w.w)}</b></p></div>` : `${q.t === 'spell' ? spellH(q, w) : ''}<div class="fb" role="status">${q.t === 'spell' ? `<p class="right">${q.ok ? '<span class="sr">맞았어요</span>' : `<span class="mut">${q.near ? '아까워요, 정답은' : '정답'}</span>`}<b lang="en">${esc(w.w)}</b>${sayB(w.w, '다시 듣기')}</p>` : `${q.ok ? '<h3>맞았어요</h3>' : ''}<p>${q.ok ? '' : '<span class="mut">정답</span> '}<b lang="en">${esc(w.w)}</b></p>`}<div class="pen sns">${senH(w)}</div>${q.t === 'blank' ? `<p lang="en">${esc(w.en)}</p>` : w.ex ? `<p lang="en">${exH(w.ex)}</p>${trH(w)}` : ''}</div>`}<button class="b p" id="nx" data-a="nextq">${z.i + 1 < z.qs.length ? '다음 문제' : '결과 보기'}</button>` : q.os ? '' : '<button class="b" data-a="giveup">모르겠어요</button>'}</div></section>`;
   };
   /* 철자 쓰기에서 쓴 답. 맞으면 초록 테두리와 체크, 틀리면 흐리게 하고 정답과 다른 글자에만 밑줄을 긋는다 */
   const spellH = (q, w) => {
@@ -1040,9 +1040,10 @@
     if (!ok && (q.re || 0) < 2) {
       const n = mk(q.w, z.t, all());
       n.re = (q.re || 0) + 1;
-      z.qs.splice(Math.min(z.i + 4, z.qs.length), 0, n);
+      z.qs.push(n); // 틀린 문제는 맨 뒤로 보낸다
     }
     show();
+    if (q.t === 'spell') say(q.w.w); // 철자 쓰기는 풀면 바로 발음을 들려 준다
     $('nx')?.focus({ preventScroll: true });
     $('nx')?.scrollIntoView({ block: 'nearest' });
   };

@@ -1,8 +1,8 @@
 {
-  "version": "1.0.22",
-  "file": "app-1.0.22.json",
-  "sha256": "17e5fac546ab868d9a9f609f342d59e3be27e11595cbd962c0b41ac294bd9824",
-  "sig": "HpEAeoUd5OdW6hep7J2q/ggtxpo0N3OSwJpEJw/PLukA9T5f/f0WxbRzPGfYrchn8OEpEhNc/iHmSn3DFwvYAQ==",
-  "notes": "휴대폰 카드 화면에서 메인을 아예 잠궈 아이폰이 메인을 밀어 카드가 위로 올라가는 일을 뿌리까지 막고, 뜻 위의 여백도 없애 시트가 영단어 묶음 바로 아래에서 시작",
-  "date": "2026-12-19T13:12:15.822Z"
+  "version": "1.0.23",
+  "file": "app-1.0.23.json",
+  "sha256": "46911089e459ba38f007b26d2edfb0156156e83f99e72abf624e46c43c4ade8b",
+  "sig": "8OX5MUyx2EYrEhQSKsfy8RKgnGNEVjKYZQISv0pCX78c03/0tOhHeH//iMHVF93aZWsjiqvEayJA5SOZ3ISlBQ==",
+  "notes": "휴대폰에서 외웠어요·다시 볼래요 단추를 손가락에 꼭 맞을 만큼만 줄이고, 밑의 네 탭도 낮춰 카드 쪽 공간을 넓힘",
+  "date": "2026-12-19T13:18:45.584Z"
 }
