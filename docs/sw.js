@@ -1,17 +1,17 @@
 'use strict';
 // 아이폰 앱을 인터넷 없이도 열리게 하고, 새 버전을 미리 받아 두는 부분. 아래 세 줄은 tools/web.js가 채운다.
-const VERSION = '1.0.21';
-const NOTES = '시트 여닫을 때 바와 영단어 사이 공백을 없애고, 아이폰이 눌린 단추를 화면에 맞추려 메인을 살짝 내려 카드가 조금씩 위로 밀리던 것도 스크롤 밀림이 들어오면 바로 맨 위로 되돌려 완전히 멈춤';
+const VERSION = '1.0.22';
+const NOTES = '휴대폰 카드 화면에서 메인을 아예 잠궈 아이폰이 메인을 밀어 카드가 위로 올라가는 일을 뿌리까지 막고, 뜻 위의 여백도 없애 시트가 영단어 묶음 바로 아래에서 시작';
 const FILES = {
   "index.html": "6f119afef2047982ab9c63d372eb713a2e31288430b3fb636649f938ec7bcb12",
-  "native.js": "523b9d6f285c156243eeba2097866c349f8139ff0eac9ff82dfd28e92246efa9",
+  "native.js": "684070bca59f538b010d3cea09e44e354f7abd42506d124a492b62cd75782113",
   "manifest.webmanifest": "dd9a9c89be429ea60ec55b5ffdfe2071ef38edd426f9daedbd1f705fa63ae553",
   "fonts/fonts.css": "2a2fa14fc32a880f2c992fa7de878f76a652b38aace2116f91417fceaed1fc90",
   "app.js": "89b5862ec48c1d0dfb6c31324d5abfebfd0ba8f4c88929e1a8e969e1aae68db1",
   "api.js": "1e34207329a1d27a1d57c92f36da7b1edf28a60ed945628fe8146f8e370e493b",
   "sync.js": "4e3935b15f8a351b06a7101717fd4f092d913b64ed04c22e4e6315596cf6e747",
   "qr.js": "ce683675d553b9548cb470ba7991054cf8b6b2bfd48d837236482f0ad88d1501",
-  "style.css": "27498451863a867498a27132b6fbedc0651eaacebfc7a78ecee24ae71b92bfe2",
+  "style.css": "0cfe77f0a5ab895ec08385dcc7a0e206bf2205a4513befb01acdf0fdf9da2cd0",
   "icon-180.png": "549aa60f12f2432b902f2427a2f85ac9eebc3f35f37f9b6b89a4b76106eb027a",
   "icon-192.png": "f7bca98e7f6cfb7a3c000a262315a1ebad6ffcc092dde29850a2f9fb59200b1a",
   "icon-512.png": "e5a29870f72780db42962c6d68ca643e4cb9905861b886639a505a45832fc2a1"

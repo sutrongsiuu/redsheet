@@ -1,8 +1,8 @@
 {
-  "version": "1.0.21",
-  "file": "app-1.0.21.json",
-  "sha256": "31217ef4c3ca5644c6d24800fc21fd5b0609eb9861d4cd2fd3ab7253210be065",
-  "sig": "zsef/bBOwUOWiyoeGjgWCLLdx6FpLDCUfgkB3fiw/butLKiudzlms2yedmOOf0vO8J/qarIKEEou8idTResSBg==",
-  "notes": "시트 여닫을 때 바와 영단어 사이 공백을 없애고, 아이폰이 눌린 단추를 화면에 맞추려 메인을 살짝 내려 카드가 조금씩 위로 밀리던 것도 스크롤 밀림이 들어오면 바로 맨 위로 되돌려 완전히 멈춤",
-  "date": "2026-12-19T13:04:02.403Z"
+  "version": "1.0.22",
+  "file": "app-1.0.22.json",
+  "sha256": "17e5fac546ab868d9a9f609f342d59e3be27e11595cbd962c0b41ac294bd9824",
+  "sig": "HpEAeoUd5OdW6hep7J2q/ggtxpo0N3OSwJpEJw/PLukA9T5f/f0WxbRzPGfYrchn8OEpEhNc/iHmSn3DFwvYAQ==",
+  "notes": "휴대폰 카드 화면에서 메인을 아예 잠궈 아이폰이 메인을 밀어 카드가 위로 올라가는 일을 뿌리까지 막고, 뜻 위의 여백도 없애 시트가 영단어 묶음 바로 아래에서 시작",
+  "date": "2026-12-19T13:12:15.822Z"
 }

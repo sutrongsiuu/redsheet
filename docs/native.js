@@ -2,7 +2,7 @@
 // 아이폰, 아이패드 앱에서 main.js와 preload.js를 대신하는 부분: 저장, API 키, API 호출, 기기 연동, 업데이트.
 // 이 기기의 IndexedDB에 저장하고, 키와 토큰은 이 기기에서만 쓸 수 있는 암호 열쇠로 잠가 둔다.
 {
-  const VERSION = '1.0.21'; // tools/web.js가 넣는다
+  const VERSION = '1.0.22'; // tools/web.js가 넣는다
   const root = document.documentElement;
   root.classList.add('web');
 
@@ -276,22 +276,33 @@
   /* ── 화면 맞추기 ── */
   // 글자판이 올라오면 보이는 높이에 맞춘다
   const vv = window.visualViewport;
-  if (vv) {
-    const fit = () => {
-      if (vv.scale > 1.01) return; // 손가락으로 확대한 때
-      const up = innerHeight - vv.height > 120;
-      root.classList.toggle('typing', up);
-      up ? root.style.setProperty('--vh', vv.height + 'px') : root.style.removeProperty('--vh');
-      if (up) {
-        scrollTo(0, 0);
-        const a = document.activeElement;
-        // 문제를 푸는 중이면 문제가 맨 위에 보이게 한 뒤 입력칸을 맞춘다
-        if (a?.closest?.('.q')) document.getElementById('main').scrollTop = 0;
-        a?.scrollIntoView?.({ block: 'nearest' });
-      }
-    };
-    vv.addEventListener('resize', fit);
-  }
+  // 글자를 넣는 칸인지. 체크·라디오·단추 같은 것은 뺀다
+  const typing = (el) => {
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    if (el.tagName === 'TEXTAREA') return true;
+    if (el.tagName !== 'INPUT') return false;
+    return !/^(checkbox|radio|range|button|submit|reset|file|color|image|hidden)$/i.test(el.type);
+  };
+  const fit = () => {
+    if (vv?.scale > 1.01) return; // 손가락으로 확대한 때
+    // 아이폰 PWA에서는 자판이 올라올 때 innerHeight도 같이 줄어 뷰포트 차이로는 가릴 수 없다. 포커스로 본다
+    const up = typing(document.activeElement);
+    root.classList.toggle('typing', up);
+    if (up && vv) root.style.setProperty('--vh', vv.height + 'px');
+    else root.style.removeProperty('--vh');
+    if (up) {
+      scrollTo(0, 0);
+      const a = document.activeElement;
+      // 문제를 푸는 중이면 문제가 맨 위에 보이게 한 뒤 입력칸을 맞춘다
+      if (a?.closest?.('.q')) document.getElementById('main').scrollTop = 0;
+      a?.scrollIntoView?.({ block: 'nearest' });
+    }
+  };
+  document.addEventListener('focusin', fit);
+  // 포커스가 빠지는 순간에는 activeElement가 아직 그 입력칸일 수 있어 다음 프레임에 본다
+  document.addEventListener('focusout', () => requestAnimationFrame(fit));
+  vv?.addEventListener('resize', fit);
   // 위쪽 상태 막대의 색을 배경색과 같게 한다
   const bar = () => {
     let m = document.querySelector('meta[name=theme-color]');
