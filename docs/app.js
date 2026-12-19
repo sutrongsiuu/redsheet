@@ -1203,7 +1203,7 @@
     const gs = shown(),
       ws = gs.flatMap((g) => g[1]);
     if (!ws.length) return '';
-    return `<div class="ma">${boxB('selall', 'selall', null, some(ws), '보이는 단어 모두 선택')}<span data-a="selall">모두 선택</span></div><div class="seg" role="group" aria-label="시트로 가리기"><span>가리기</span>${[
+    return `<div class="ma">${boxB('selall', 'selall', null, some(ws), '보이는 단어 모두 선택')}</div><div class="seg" role="group" aria-label="시트로 가리기"><span>가리기</span>${[
       ['en', '영어'],
       ['ko', '번역'],
     ]
@@ -2173,7 +2173,13 @@
     // 전체 다시 그리기는 옆 목록(큰 화면)에서 지금 카드 줄의 가림 상태를 바꾸기 위한 것이다.
     // 작은 화면에서는 옆 목록이 숨어 있어 다시 그릴 필요가 없다. 다시 그리면
     // main.innerHTML이 통째로 바뀌며 아이폰 사파리에서 순간적으로 위아래로 튀어 보인다
-    if (narrow.matches) return;
+    if (narrow.matches) {
+      // 아이폰이 눌린 시트 단추를 화면에 맞추려 click 처리 뒤에 메인을 조금 아래로
+      // 밀어 두는 일이 있다. touchend 복구는 그 전에 지나가 버리므로, 시트를 여닫은
+      // 뒤에 한 번 더 맨 위로 되돌려 카드가 조금씩 위로 올라가는 것을 막는다
+      requestAnimationFrame(() => (main.scrollTop = 0));
+      return;
+    }
     st = setTimeout(() => {
       if ($('stage')) show();
     }, 430);

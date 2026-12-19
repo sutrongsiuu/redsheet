@@ -1,8 +1,8 @@
 {
-  "version": "1.0.19",
-  "file": "app-1.0.19.json",
-  "sha256": "ec02bcf679a3f4146082296907244c59daa42725f80cf2ce8ef0a08c0ab7485e",
-  "sig": "3S0G4CezpPlfw78lOSjElKojTz/Kn6F4c81BrVcH9hhutIx60Hg4z+UjyNs2PMa5S/FcPxI6Mrz8hEOQmFV5DQ==",
-  "notes": "첫 카드에서도 이전 단추 자리를 그대로 두어 바가 흔들리지 않게, 뒷면과 자세히 보기의 영문·번역 글자를 조금 크고 읽기 좋게",
-  "date": "2026-12-19T12:46:49.180Z"
+  "version": "1.0.20",
+  "file": "app-1.0.20.json",
+  "sha256": "6ce398caecd34837f91f16ac36edecb9ed93165c30e89dfd6d217f0ceae92da5",
+  "sig": "S3j8RlOh7Plo+7LeUzpyPFQq5gC7RFS3efKV/YnVaPIqgs2HYPj/+byfT7pTfqBbry84IP05ZyA6sc5zvcSeBw==",
+  "notes": "시트를 여닫을 때 아이폰이 눌린 단추를 화면에 맞추려 메인을 조금씩 내려 카드가 위로 밀리던 것을, 여닫은 다음 프레임에 맨 위로 되돌려 멈춤",
+  "date": "2026-12-19T12:58:22.850Z"
 }

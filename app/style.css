@@ -1795,15 +1795,9 @@ div.tr {
 .ma {
   display: flex;
   align-items: center;
-  margin-right: auto;
-  font-size: 15px;
-  font-weight: 500;
-}
-.ma span {
-  cursor: pointer;
-  white-space: nowrap;
 }
 .wbar > .tx {
+  margin-left: auto;
   margin-right: -8px;
 }
 .seg {
