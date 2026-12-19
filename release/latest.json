@@ -1,8 +1,8 @@
 {
-  "version": "1.0.17",
-  "file": "app-1.0.17.json",
-  "sha256": "e0329b6e7b6b86b7ca870cedfb5c1a04dafb3bab52b52a9109962deabef490bf",
-  "sig": "2ocsD8WhV7K8AuywfBQhAdnJuqjdEfxOo7SkuWACsBkPh3mjNDLMn9PQ91as0e1qL2VMmg2kwrbjHn50xvsGAg==",
-  "notes": "시트를 여닫거나 카드 위를 눌렀을 때 카드가 조금씩 위로 밀려 영단어와 위쪽 바 사이가 좁아지던 것 고침",
-  "date": "2026-12-19T10:38:19.623Z"
+  "version": "1.0.18",
+  "file": "app-1.0.18.json",
+  "sha256": "5f26a7ae7eefe857247a9af4ae84206bd14a698c497e9d1f48d5f3ed1ee7e1b1",
+  "sig": "AE6anRgP4nP7CTVz6u6JruXhb900+TIQzBu7nNtXGZMy1uzfHVRpKhay34O4bNwsJvbF+DLgaykpYaYIqp3YAg==",
+  "notes": "무음 스위치에서도 발음이 들리게 더 강하게: 조용 <audio>를 DOM에 붙이고 데이터에 아주 작은 소리를 넣어 아이폰이 진짜 미디어로 세게 한다. 발음 때마다 재생 종류도 다시 playback으로 돌린다",
+  "date": "2026-12-19T10:45:04.126Z"
 }

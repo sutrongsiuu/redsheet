@@ -145,12 +145,13 @@
     } catch {}
   };
   // 아이폰 무음 스위치에서도 소리가 나게 한다.
-  //  1) audioSession = 'playback' (iOS 17+): <audio>와 Web Audio 소리가 무음에서도 난다.
-  //  2) 늘 조용히 재생되는 <audio>: 이 미디어 재생을 뒤에 깔아 두면 SpeechSynthesis도 함께 깨어나
-  //     무음 스위치가 켜져 있어도 발음이 들린다. Web Audio만으로는 아이폰에서 발음이 안 잡혔다
+  //  1) audioSession = 'playback' (iOS 17+): <audio>와 Web Audio가 무음에서도 소리를 낸다.
+  //  2) 늘 재생되는 조용한 <audio>: 이 미디어 재생을 뒤에 깔아 두면 SpeechSynthesis도 같은
+  //     오디오 세션으로 흘러 무음 스위치가 켜져 있어도 발음이 들린다. 아이폰 사파리는
+  //     DOM에 붙어 있고 데이터에 소리가 있어야 '진짜 미디어'로 인식하므로 그 조건을 맞춘다
   let silentAudio = null;
   const silentWav = () => {
-    // 10초짜리 무음 PCM wav를 만들어 반복 재생한다
+    // 10초짜리 PCM wav. 아주 작은 값을 넣어 아이폰이 실제 재생으로 세어 준다 (-90dB 밑, 들리지 않음)
     const sr = 8000,
       n = sr * 10,
       buf = new ArrayBuffer(44 + n * 2),
@@ -163,6 +164,7 @@
     dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
     dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
     ws(36, 'data'); dv.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) dv.setInt16(44 + i * 2, i & 1 ? 1 : -1, true);
     return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
   };
   const holdOn = () => {
@@ -170,8 +172,13 @@
     if (!silentAudio) {
       silentAudio = new Audio(silentWav());
       silentAudio.loop = true;
-      silentAudio.volume = 0;
+      silentAudio.volume = 0.01;
+      silentAudio.muted = false;
       silentAudio.preload = 'auto';
+      silentAudio.setAttribute('playsinline', '');
+      silentAudio.setAttribute('aria-hidden', 'true');
+      silentAudio.style.cssText = 'position:fixed;width:0;height:0;opacity:0;pointer-events:none';
+      document.body.appendChild(silentAudio);
     }
     silentAudio.play().catch(() => {});
   };
@@ -186,6 +193,7 @@
     // 무음 <audio>도 이 순간에만 재생을 시작할 수 있다
     const first = () => {
       wake();
+      toPlayback();
       holdOn();
       if (actx?.state === 'running') for (const k of ['touchend', 'pointerup', 'keydown']) removeEventListener(k, first, true);
     };
@@ -645,7 +653,9 @@
     hush();
     const go = () => {
       wait = 0;
-      // 무음 <audio>가 혹시 멈춰 있으면 다시 켠다. 켜 둬야 발음이 무음 스위치에서도 난다
+      // 무음 스위치에서도 발음이 나게, 세션 종류를 매번 다시 playback으로 돌리고
+      // 조용 <audio>를 다시 켠다. 무언가 잠깐 끊기면 발음이 뮤트되기 쉬워서다
+      toPlayback();
       holdOn();
       const u = new SpeechSynthesisUtterance(plain(t));
       const v = voice();

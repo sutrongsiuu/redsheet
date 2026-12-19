@@ -1,13 +1,13 @@
 'use strict';
 // 아이폰 앱을 인터넷 없이도 열리게 하고, 새 버전을 미리 받아 두는 부분. 아래 세 줄은 tools/web.js가 채운다.
-const VERSION = '1.0.17';
-const NOTES = '시트를 여닫거나 카드 위를 눌렀을 때 카드가 조금씩 위로 밀려 영단어와 위쪽 바 사이가 좁아지던 것 고침';
+const VERSION = '1.0.18';
+const NOTES = '무음 스위치에서도 발음이 들리게 더 강하게: 조용 <audio>를 DOM에 붙이고 데이터에 아주 작은 소리를 넣어 아이폰이 진짜 미디어로 세게 한다. 발음 때마다 재생 종류도 다시 playback으로 돌린다';
 const FILES = {
   "index.html": "6f119afef2047982ab9c63d372eb713a2e31288430b3fb636649f938ec7bcb12",
-  "native.js": "23b58f28283fe883d350209fbcace5984eeb3e46cdab864b83ce7d5533a05430",
+  "native.js": "574735531197985fbf5477c335813c03087a10b5035018d0bc47c05b4d6d0bff",
   "manifest.webmanifest": "dd9a9c89be429ea60ec55b5ffdfe2071ef38edd426f9daedbd1f705fa63ae553",
   "fonts/fonts.css": "2a2fa14fc32a880f2c992fa7de878f76a652b38aace2116f91417fceaed1fc90",
-  "app.js": "feafb55bca935ab403bdb90f92a9de8bce1616b76ba7e774f5c8e3ff42dc2939",
+  "app.js": "4a7de3789d999f14870effb6b9658f9c40dabb1abbd0096adac208fb088709a8",
   "api.js": "1e34207329a1d27a1d57c92f36da7b1edf28a60ed945628fe8146f8e370e493b",
   "sync.js": "4e3935b15f8a351b06a7101717fd4f092d913b64ed04c22e4e6315596cf6e747",
   "qr.js": "ce683675d553b9548cb470ba7991054cf8b6b2bfd48d837236482f0ad88d1501",
