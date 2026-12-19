@@ -572,14 +572,31 @@
     plain = (x) => String(x).replace(/\*/g, '');
   const senH = (w) => w.senses.map((x) => `<span class="sn"><span class="ps">${esc(x.pos)}</span><span>${esc(x.ko)}</span></span>`).join(''),
     poss = (w) => w.senses.map((x) => x.pos).join(' · ');
-  /* 예문 번역: 예문 바로 밑에 둔다. 처음에는 시트로 덮고, 누른 것만 보여 준다. 카드에서는 예문도 덮어 두고(#cx), 예문을 열어야 번역이 나온다 */
-  // 보이는 글자는 <button>이면 드래그로 고를 수 없어서 role="button"인 div로 둔다
-  const veil = (id, html, label, cls = '', lang = '', tip = '') =>
-      U.trPeek.has(id)
-        ? `<div role="button" tabindex="0" class="tr ${cls}" ${lang} ${tip} data-a="trpeek" data-v="${esc(id)}">${html}</div>`
-        : `<button class="tr cov ${cls}" data-a="trpeek" data-v="${esc(id)}" data-l="${label}" aria-label="${label}" ${tip}><span ${lang} aria-hidden="true">${html}</span></button>`,
-    trH = (w, key = w.key, cls = 'mut', hide = S.cfg.exHide) =>
-      !w.exKo ? '' : hide ? veil(key, esc(w.exKo), '눌러서 번역 보기', cls) : `<p class="${cls}">${esc(w.exKo)}</p>`;
+  /* 예문 번역: 예문 바로 밑에 둔다. 처음에는 시트로 덮고, 누른 것만 보여 준다. 카드에서는 예문도 덮어 두고(#cx), 예문을 열어야 번역이 나온다.
+     가린 상태와 열린 상태가 같은 DOM 구조여야 눌렀을 때 자리가 밀리지 않는다.
+     <button>이면 드래그로 글자를 고를 수 없어서 둘 다 role="button"인 div로 둔다 */
+  const veil = (id, html, label, cls = '', lang = '', tip = '') => {
+    const open = U.trPeek.has(id);
+    return `<div role="button" tabindex="0" class="tr${open ? '' : ' cov'} ${cls}" ${tip} data-a="trpeek" data-v="${esc(id)}" data-l="${label}"${open ? '' : ` aria-label="${label}"`}><span ${lang}${open ? '' : ' aria-hidden="true"'}>${html}</span></div>`;
+  };
+  const trH = (w, key = w.key, cls = 'mut', hide = S.cfg.exHide) =>
+    !w.exKo ? '' : hide ? veil(key, esc(w.exKo), '눌러서 번역 보기', cls) : `<p class="${cls}">${esc(w.exKo)}</p>`;
+  /* trpeek을 다시 그리지 않고 요소만 바꾼다. veil이 두 상태 다 같은 모양이라 class만 바꾸면 된다 */
+  const peekVeil = (id) => {
+    const open = U.trPeek.has(id);
+    main.querySelectorAll(`[data-a="trpeek"][data-v="${CSS.escape(id)}"]`).forEach((el) => {
+      el.classList.toggle('cov', !open);
+      const span = el.querySelector(':scope > span');
+      if (open) {
+        el.removeAttribute('aria-label');
+        span?.removeAttribute('aria-hidden');
+      } else {
+        const label = el.getAttribute('data-l');
+        if (label) el.setAttribute('aria-label', label);
+        span?.setAttribute('aria-hidden', 'true');
+      }
+    });
+  };
   const fs = (w, k, max) =>
     `font-size:clamp(28px,min(${Math.min(k, 150 / Math.max(...w.split(/[\s]+/).map((x) => x.length)))}cqw,11cqh),${max}px)`;
   /* 목소리: 맥에는 장난스러운 목소리(Albert, Zarvox 등)도 섞여 있어서 자연스러운 것을 이름으로 고른다.
@@ -2567,6 +2584,16 @@
     trpeek: (v) => {
       if (!U.trPeek.delete(v)) U.trPeek.add(v);
       else if (v.endsWith('#cx')) U.trPeek.delete(v.slice(0, -3)); // 카드의 예문을 다시 덮으면 번역도 덮는다
+      // 작은 화면에서는 main을 통째로 다시 그리지 않고, 가린 veil 요소만 상태를 바꾼다.
+      // 통째 다시 그리면 아이폰 사파리에서 순간적으로 자리가 튀고, 앞면 높이가 밀리며 시트가 흔들려 보인다
+      if (narrow.matches) {
+        peekVeil(v);
+        if (v.endsWith('#cx')) {
+          main.querySelector('.exk')?.classList.toggle('off', !U.trPeek.has(v));
+          peekVeil(v.slice(0, -3));
+        }
+        return;
+      }
       show();
     },
     exp: (v) => {

@@ -1,13 +1,13 @@
 'use strict';
 // 아이폰 앱을 인터넷 없이도 열리게 하고, 새 버전을 미리 받아 두는 부분. 아래 세 줄은 tools/web.js가 채운다.
-const VERSION = '1.0.14';
-const NOTES = '시트 열고 닫기와 카드 넘기기에서 순간적으로 위아래로 튀어 보이던 것 고침, 오늘 탭 주제 라벨 작고 깔끔하게';
+const VERSION = '1.0.15';
+const NOTES = '눌러서 예문·번역 보기를 눌러도 예문과 뜻의 자리가 밀리지 않도록 가린 상태와 열린 상태를 같은 모양으로 만들고, 작은 화면에서는 통째 다시 그리지 않아 시트가 흔들리지 않게';
 const FILES = {
   "index.html": "6f119afef2047982ab9c63d372eb713a2e31288430b3fb636649f938ec7bcb12",
-  "native.js": "294b7820b126b13f1b378a1f6115045b0ee1d1e30d20b3abb4013b6185a18da8",
+  "native.js": "0cc3b576fd87c96668a772bdf9d8bee9e88ce7cf4f1ddc1a89758eb3f936e15c",
   "manifest.webmanifest": "dd9a9c89be429ea60ec55b5ffdfe2071ef38edd426f9daedbd1f705fa63ae553",
   "fonts/fonts.css": "2a2fa14fc32a880f2c992fa7de878f76a652b38aace2116f91417fceaed1fc90",
-  "app.js": "5a29fe3bee6564d90412c159bb78e521d11593a89f794473d3575fe8ee133589",
+  "app.js": "d7d60a39398172167edcb943235a533cea95a490e85ee4edb5ce4232f617b093",
   "api.js": "1e34207329a1d27a1d57c92f36da7b1edf28a60ed945628fe8146f8e370e493b",
   "sync.js": "4e3935b15f8a351b06a7101717fd4f092d913b64ed04c22e4e6315596cf6e747",
   "qr.js": "ce683675d553b9548cb470ba7991054cf8b6b2bfd48d837236482f0ad88d1501",

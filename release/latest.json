@@ -1,8 +1,8 @@
 {
-  "version": "1.0.14",
-  "file": "app-1.0.14.json",
-  "sha256": "f8d0ef8e8f7c431bcb0e9678f993ee8ea8214bd9579f0773980d519d46d9d1ad",
-  "sig": "Q5lxGjO6zk73q7AbEvmAqHNAhtwsXELav+ytKe1wSRqe+zmsVQIepMFjG0z6TlkGIpwxODy5bbAry60Jwc3lCQ==",
-  "notes": "시트 열고 닫기와 카드 넘기기에서 순간적으로 위아래로 튀어 보이던 것 고침, 오늘 탭 주제 라벨 작고 깔끔하게",
-  "date": "2026-12-19T09:40:39.001Z"
+  "version": "1.0.15",
+  "file": "app-1.0.15.json",
+  "sha256": "f18b87ef8f090b33b0877593317324f27e3d2899463d5d90d1f4c163185094e3",
+  "sig": "+OAnIP8wFe2K2X42hz45m+fllWYN2WqJBU3DClAjiRnMwRmPHXSyQ/IC/Z2zn/8iKxGrnf6H5Q+ymOmZf9EIAQ==",
+  "notes": "눌러서 예문·번역 보기를 눌러도 예문과 뜻의 자리가 밀리지 않도록 가린 상태와 열린 상태를 같은 모양으로 만들고, 작은 화면에서는 통째 다시 그리지 않아 시트가 흔들리지 않게",
+  "date": "2026-12-19T10:10:43.448Z"
 }
