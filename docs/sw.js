@@ -1,17 +1,17 @@
 'use strict';
 // 아이폰 앱을 인터넷 없이도 열리게 하고, 새 버전을 미리 받아 두는 부분. 아래 세 줄은 tools/web.js가 채운다.
-const VERSION = '1.0.8';
-const NOTES = '아이폰: 단어장 스크롤 튐 고침, 발음과 정답 소리(무음 스위치에서도), 카드가 휴대폰 화면에 맞게, 철자 문제가 자판 위에 보이게';
+const VERSION = '1.0.9';
+const NOTES = '첫 화면이 단어장, 예문 번역은 늘 가리기(카드마다 눌러서 보기), 아이폰 목소리 자연스럽게, 카드와 뜻이 화면에 꼭 맞게';
 const FILES = {
-  "index.html": "015a721a7ceb4933afbed2e22394c862dc6eb95b8e1c1ca7d7b7931618c988b0",
-  "native.js": "8a118562f7a96283760495edd6c7806e61526d2a1de575a45d76e858107ea044",
+  "index.html": "6f119afef2047982ab9c63d372eb713a2e31288430b3fb636649f938ec7bcb12",
+  "native.js": "072e4644c985c5a60f86289f0cba833ab36aec65832d551008faae24e3245d22",
   "manifest.webmanifest": "dd9a9c89be429ea60ec55b5ffdfe2071ef38edd426f9daedbd1f705fa63ae553",
   "fonts/fonts.css": "2a2fa14fc32a880f2c992fa7de878f76a652b38aace2116f91417fceaed1fc90",
-  "app.js": "1d97e18a8ea13aca4d19d558d98b9e59370fd2060de82915dc9a51b96c6cba89",
+  "app.js": "58396e00f41844cf52a8700f6d00336972e5e7a2a18da3901d7a9874adf81266",
   "api.js": "1e34207329a1d27a1d57c92f36da7b1edf28a60ed945628fe8146f8e370e493b",
   "sync.js": "4e3935b15f8a351b06a7101717fd4f092d913b64ed04c22e4e6315596cf6e747",
   "qr.js": "ce683675d553b9548cb470ba7991054cf8b6b2bfd48d837236482f0ad88d1501",
-  "style.css": "d30f82149158e5cb30bb346d48b1aa00be0c4438dc825922a98c2142bb8ff06b",
+  "style.css": "9459f612546c9f74a1a78c568731cce8c04f1cfe30d245dddd11b2b95e2e9a41",
   "icon-180.png": "549aa60f12f2432b902f2427a2f85ac9eebc3f35f37f9b6b89a4b76106eb027a",
   "icon-192.png": "f7bca98e7f6cfb7a3c000a262315a1ebad6ffcc092dde29850a2f9fb59200b1a",
   "icon-512.png": "e5a29870f72780db42962c6d68ca643e4cb9905861b886639a505a45832fc2a1"

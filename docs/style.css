@@ -552,16 +552,19 @@ main {
   display: grid;
   min-height: min(calc(100cqh - 30px), 760px);
 }
-/* 휴대폰: 카드는 화면을 꽉 채우고, 길어지면 화면째 내려 본다(아래 단추는 늘 붙어 있다).
-   글자와 칸을 조금 줄여 웬만한 단어는 한 화면에 들어오게 한다 */
+/* 휴대폰: 카드가 화면 높이에 꼭 맞도록 한다. 시트를 내렸을 때 영단어·예문·뜻이
+   한 화면에 함께 보이게, 뜻이 길면 뒷면 안에서만 스크롤된다 */
 @media (max-width: 759px) {
   .stage {
     min-height: 100cqh;
+    max-height: 100cqh;
   }
   #stage {
     overflow: clip visible; /* 옆으로 날아가는 카드만 자르고 아래로는 자르지 않는다 */
   }
   #stage > .front {
+    flex: 1 1 auto;
+    min-height: 0;
     gap: 6px;
     padding-block: 2px 10px;
   }
@@ -569,18 +572,22 @@ main {
     min-height: 0;
   }
   #stage .front .exb {
-    font-size: 15.5px;
-    line-height: 1.5;
+    font-size: clamp(13px, 3.6cqw, 15px);
+    line-height: 1.45;
   }
   #stage .tr {
     min-height: 32px;
   }
   #stage > .back {
+    flex: 1.1 1 auto;
     min-height: 120px;
   }
   #stage .ans {
     padding-block: 12px;
     gap: 6px;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .today #stage .ans,
   .solo #stage .ans {
@@ -1710,24 +1717,6 @@ div.tr {
 .r.bx:has(> .cb[aria-checked='true']) {
   background: linear-gradient(var(--soft), var(--soft)) no-repeat calc(var(--col) - 8px) 0 / 100% 100%;
 }
-.hid {
-  justify-self: start;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 600;
-}
-.hid i {
-  width: 44px;
-  height: 26px;
-  border-radius: 5px;
-  border: 1.5px solid var(--ink);
-  background: linear-gradient(90deg, var(--red) var(--p, 0%), transparent 0);
-}
-.hid[aria-pressed='true'] {
-  --p: 100%;
-}
 /* 단어장의 단추 크기는 여기 한 곳에서 정한다: --h 높이. 손가락으로 누르는 화면에서는 크게 */
 .book {
   --h: 38px;
@@ -1960,12 +1949,6 @@ div.tr {
 /* 예문을 열기 전에도 자리를 지켜 화면이 밀리지 않게 한다 */
 .exk.off {
   visibility: hidden;
-}
-.exb .hid {
-  min-height: 34px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--mut);
 }
 /* 가려진 예문 번역 */
 .tr {
@@ -2433,10 +2416,11 @@ select,
   .web.typing header > * {
     display: none;
   }
-  /* 철자 쓰기: 문제와 입력칸이 자판 위에 함께 보이게 위로 모은다 */
+  /* 철자 쓰기: 보이는 높이에 꼭 맞춰서 문제와 입력칸이 자판 위에 함께 보이게 한다 */
   .web.typing .q {
     min-height: 0;
-    grid-template-rows: auto auto auto;
+    height: 100cqh;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     padding-block: 2px 10px;
     gap: 8px;
   }
@@ -2444,6 +2428,9 @@ select,
     align-content: start;
     padding-block: 0;
     gap: 6px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .web.typing .ask h2.big {
     font-size: clamp(24px, 7cqw, 32px) !important;

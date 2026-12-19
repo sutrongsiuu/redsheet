@@ -257,7 +257,7 @@
     rev: '', // 마지막으로 다른 기기와 맞춘 자리
   };
   const U = {
-    tab: 'today',
+    tab: 'words',
     setId: null,
     deck: null,
     draft: null,
@@ -555,23 +555,24 @@
         ? `<div role="button" tabindex="0" class="tr ${cls}" ${lang} ${tip} data-a="trpeek" data-v="${esc(id)}">${html}</div>`
         : `<button class="tr cov ${cls}" data-a="trpeek" data-v="${esc(id)}" data-l="${label}" aria-label="${label}" ${tip}><span ${lang} aria-hidden="true">${html}</span></button>`,
     trH = (w, key = w.key, cls = 'mut', hide = S.cfg.exHide) =>
-      !w.exKo ? '' : hide ? veil(key, esc(w.exKo), '눌러서 번역 보기', cls) : `<p class="${cls}">${esc(w.exKo)}</p>`,
-    trT = (id) =>
-      `<button class="hid" ${id ? `id="${id}"` : ''} data-a="trhide" aria-pressed="${S.cfg.exHide}"><i></i>예문 번역 가리기</button>`;
+      !w.exKo ? '' : hide ? veil(key, esc(w.exKo), '눌러서 번역 보기', cls) : `<p class="${cls}">${esc(w.exKo)}</p>`;
   const fs = (w, k, max) =>
     `font-size:clamp(28px,min(${Math.min(k, 150 / Math.max(...w.split(/[\s]+/).map((x) => x.length)))}cqw,11cqh),${max}px)`;
-  /* 목소리: 맥에는 장난스러운 목소리(Albert, Zarvox 등)도 섞여 있어서 자연스러운 것을 이름으로 고른다 */
+  /* 목소리: 맥에는 장난스러운 목소리(Albert, Zarvox 등)도 섞여 있어서 자연스러운 것을 이름으로 고른다.
+     아이폰은 명시로 안 고르면 기기 언어나 앱 로케일에 따라 영어 아닌 목소리로 읽을 수 있다. 내려받지 않은 고급 목소리는 소리가 안 날 수 있어 단말에 있는 것만 고른다 */
   const canSay = () => 'speechSynthesis' in window;
   const voice = () => {
-    const l = speechSynthesis.getVoices(),
-      us = l.filter((v) => /^en[-_]US/.test(v.lang)),
+    const l = speechSynthesis.getVoices();
+    if (!l.length) return null;
+    const pool = WEB ? l.filter((v) => v.localService !== false) : l,
+      us = pool.filter((v) => /^en[-_]US/.test(v.lang)),
       by = (re) => us.find((v) => re.test(v.name + ' ' + v.voiceURI));
     return (
       by(/premium|enhanced|고급|프리미엄/i) ||
-      by(/\b(Samantha|Ava|Allison|Alex)\b/) ||
-      by(/\b(Susan|Zoe|Evan|Nathan|Tom|Joelle|Noelle|Aaron|Nicky)\b/) ||
-      l.find((v) => /^en[-_]/.test(v.lang) && /\b(Daniel|Karen|Moira|Tessa|Kate|Serena)\b/.test(v.name + ' ' + v.voiceURI)) ||
-      us[0]
+      by(/\b(Samantha|Ava|Allison|Alex|Evan|Nathan|Joelle|Noelle|Aaron|Nicky|Susan|Zoe)\b/) ||
+      pool.find((v) => /^en[-_]/.test(v.lang) && /\b(Daniel|Karen|Moira|Tessa|Kate|Serena)\b/.test(v.name + ' ' + v.voiceURI)) ||
+      us[0] ||
+      pool.find((v) => /^en[-_]/.test(v.lang))
     );
   };
   let wait = 0; // 목소리 목록을 기다리는 중인 읽기
@@ -588,11 +589,8 @@
     const go = () => {
       wait = 0;
       const u = new SpeechSynthesisUtterance(plain(t));
-      // 아이폰은 목록에 있어도 받지 않은 목소리가 있어 고르면 소리가 안 날 수 있다. 기본 영어 목소리를 쓴다
-      if (!WEB) {
-        const v = voice();
-        if (v) u.voice = v;
-      }
+      const v = voice();
+      if (v) u.voice = v;
       u.lang = 'en-US';
       u.rate = 0.92;
       if (speechSynthesis.paused) speechSynthesis.resume(); // 앱을 내렸다 올리면 멈춘 채로 남을 때가 있다
@@ -603,8 +601,8 @@
       wait = setTimeout(go, 120);
       return;
     }
-    // 목소리 목록은 앱이 켜진 뒤 조금 늦게 온다. 그 전에 읽으면 맥이 엉뚱한 목소리로 읽으므로 잠깐 기다린다.
-    // 아이폰은 누른 순간에 읽어야 소리가 나고 기본 목소리도 자연스러워서 기다리지 않는다.
+    // 목소리 목록은 앱이 켜진 뒤 조금 늦게 온다. 그 전에 읽으면 엉뚱한 목소리로 읽으므로 잠깐 기다린다.
+    // 아이폰은 누른 순간에 읽어야 소리가 나므로 기다리지 않는다. 목록이 아직 없으면 기본 영어 목소리로 읽힌다
     const until = Date.now() + 3000,
       look = () => {
         if (WEB || speechSynthesis.getVoices().length || Date.now() > until) go();
@@ -760,7 +758,7 @@
   /* 맥에서 마우스를 올리면 단축키를 알려 준다 */
   const tip = (k) => (WEB ? '' : `title="단축키 ${k}"`);
   const vCard = (w, key, k, top) =>
-    `<div class="stage ${k.open ? 'open' : ''}" id="stage">${top}<div class="front pad"><div class="prog" role="img" aria-label="${k.ord.length}장 중 ${k.i + 1}번째">${k.i ? `<button class="ic" data-a="prev" aria-label="이전 단어">${I.prev}</button>` : ''}${progH(k.i, k.ord.length)}</div><h2 lang="en" style="${fs(w.w, 15, 76)}">${esc(w.w)}</h2><div class="meta"><span>${esc(poss(w))}</span><span class="ipa">${esc(w.ipa)}</span>${sayB(w.w, '발음 듣기', tip('↑'))}<button class="ic ed" data-a="edit" data-v="${esc(key)}" aria-label="이 단어 고치기" ${tip('E')}>${I.edit}</button></div>${w.ex ? `<div class="exb">${veil(key + '#cx', exH(w.ex), '눌러서 예문 보기', 'ex', 'lang="en"', tip('⇧ 스페이스'))}${w.exKo ? `<div class="exk ${U.trPeek.has(key + '#cx') ? '' : 'off'}">${trH(w, key)}${trT()}</div>` : ''}</div>` : ''}</div><div class="back"><div class="ans pad" data-a="shut"><strong>${senH(w)}</strong><p lang="en">${esc(w.en)}</p></div><button class="sheet" data-a="sheet" aria-label="${sheetL(k)}"><span>눌러서 시트 치우기</span><span>눌러서 다시 가리기</span></button></div><div class="act pad">${ACT}</div></div>`;
+    `<div class="stage ${k.open ? 'open' : ''}" id="stage">${top}<div class="front pad"><div class="prog" role="img" aria-label="${k.ord.length}장 중 ${k.i + 1}번째">${k.i ? `<button class="ic" data-a="prev" aria-label="이전 단어">${I.prev}</button>` : ''}${progH(k.i, k.ord.length)}</div><h2 lang="en" style="${fs(w.w, 12, 54)}">${esc(w.w)}</h2><div class="meta"><span>${esc(poss(w))}</span><span class="ipa">${esc(w.ipa)}</span>${sayB(w.w, '발음 듣기', tip('↑'))}<button class="ic ed" data-a="edit" data-v="${esc(key)}" aria-label="이 단어 고치기" ${tip('E')}>${I.edit}</button></div>${w.ex ? `<div class="exb">${veil(key + '#cx', exH(w.ex), '눌러서 예문 보기', 'ex', 'lang="en"', tip('⇧ 스페이스'))}${w.exKo ? `<div class="exk ${U.trPeek.has(key + '#cx') ? '' : 'off'}">${trH(w, key, 'mut', true)}</div>` : ''}</div>` : ''}</div><div class="back"><div class="ans pad" data-a="shut"><strong>${senH(w)}</strong><p lang="en">${esc(w.en)}</p></div><button class="sheet" data-a="sheet" aria-label="${sheetL(k)}"><span>눌러서 시트 치우기</span><span>눌러서 다시 가리기</span></button></div><div class="act pad">${ACT}</div></div>`;
   const vToday = () => {
     const s = curSet();
     if (U.gen && !U.gen.bg) return vGen();
@@ -824,7 +822,7 @@
             )
             .join(
               '',
-            )}</div></div><div class="opt2">${/blank|spell|card/.test(qtype()) ? trT('trt') : ''}${qtype() === 'card' ? sayT() : ''}</div><button class="b p" id="start" data-a="start" ${fit(c[U.scope]).length ? '' : 'disabled'}>${startL()}</button>`
+            )}</div></div><div class="opt2">${qtype() === 'card' ? sayT() : ''}</div><button class="b p" id="start" data-a="start" ${fit(c[U.scope]).length ? '' : 'disabled'}>${startL()}</button>`
         : '<p>설정에서 시간과 주제를 정하면 새 단어가 오고, 바로 문제로 풀 수 있어요.</p><button class="b p" data-a="sec" data-v="daily">설정하기</button>'
     }</section>`;
   };
@@ -2101,7 +2099,7 @@
     U.cov.delete(k.card ? k.ord[k.i] : k.id + '/' + k.ord[k.i]);
     $('stage').classList.toggle('open', v);
     $('stage').querySelector('.sheet').setAttribute('aria-label', sheetL(k));
-    if (v) $('stage').querySelector('.back').scrollIntoView({ block: 'nearest' }); // 낮은 창에서도 뜻이 보이게
+    if (v && main.scrollHeight > main.clientHeight) $('stage').querySelector('.back').scrollIntoView({ block: 'nearest' }); // 카드가 화면보다 길어 스크롤이 있을 때만 뜻이 보이게 내린다
     clearTimeout(st);
     st = setTimeout(() => {
       if ($('stage')) show();
@@ -2533,11 +2531,6 @@
       saveCfg({ cardSay: !S.cfg.cardSay });
       U.said = null;
       if (!S.cfg.cardSay) hush();
-      show();
-    },
-    trhide: () => {
-      saveCfg({ exHide: !S.cfg.exHide });
-      for (const x of [...U.trPeek]) if (!x.endsWith('#cx')) U.trPeek.delete(x); // 열어 둔 카드 예문은 그대로
       show();
     },
     trpeek: (v) => {
@@ -3233,7 +3226,7 @@
     S.cfg.count = +S.cfg.count || 10;
     S.cfg.topic = str(S.cfg.topic, 300);
     S.cfg.auto = !!S.cfg.auto;
-    S.cfg.exHide = S.cfg.exHide !== false;
+    S.cfg.exHide = true;
     S.cfg.cardSay = !!S.cfg.cardSay;
     okLook(S.cfg);
     applyLook();
