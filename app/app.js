@@ -189,15 +189,14 @@
   if (WEB) {
     // 아이폰은 무음 스위치가 켜져 있으면 웹 앱 소리(정답 소리, 발음)를 끈다. 동영상 앱처럼 소리가 나게 한다
     toPlayback();
-    // 아이폰은 손가락으로 누른 순간에 깨운 소리 장치만 쓸 수 있다. 처음 누를 때 깨워 두면 자판의 확인으로 맞혀도 소리가 난다.
-    // 무음 <audio>도 이 순간에만 재생을 시작할 수 있다
-    const first = () => {
+    // 아이폰은 손가락으로 누른 순간에만 소리 장치를 깨울 수 있다. 발음이 울린 뒤에 'interrupted'로
+    // 빠지므로 손잡이를 떼지 않고 손가락마다 다시 깨워 띠링이 이어지게 한다
+    const tap = () => {
       wake();
       toPlayback();
       holdOn();
-      if (actx?.state === 'running') for (const k of ['touchend', 'pointerup', 'keydown']) removeEventListener(k, first, true);
     };
-    for (const k of ['touchend', 'pointerup', 'keydown']) addEventListener(k, first, true);
+    for (const k of ['touchend', 'pointerup', 'keydown']) addEventListener(k, tap, true);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) return holdOff();
       if (actx && actx.state !== 'running') wake();
@@ -209,11 +208,11 @@
     if ((!SND.on && !test) || !(SND.vol > 0)) return;
     try {
       actx ??= new (window.AudioContext || window.webkitAudioContext)();
-      // 아이폰은 발음을 읽은 뒤 오디오 장치가 'interrupted'로 빠진다. resume()은 Promise라
-      // 바로 안 돌아오므로, 깨어난 것을 확인한 뒤에 오실레이터를 예약해야 소리가 난다
+      // 아이폰은 발음을 읽은 뒤 오디오 장치가 'interrupted'로 빠진다. resume()으로 깨우되,
+      // 깨어난 뒤에도 state가 바로 'running'으로 안 바뀔 수 있으므로 그대로 오실레이터를 예약한다.
+      // (손가락 손잡이에서 이미 깨우고 있어 다음 프레임에 소리가 흐른다)
       if (actx.state !== 'running') {
         try { await actx.resume(); } catch {}
-        if (actx.state !== 'running') return;
       }
       const t0 = actx.currentTime + 0.02,
         out = actx.createGain();
@@ -981,7 +980,8 @@
         q.t === 'blank'
           ? esc(w.ex).replace(/\*([^*]+)\*/g, dn ? '<mark>$1</mark>' : '<span class="blank">&nbsp;</span>')
           : '',
-      inf = q.t === 'blank' && norm((w.ex.match(/\*([^*]+)\*/) || [])[1] || '') !== norm(w.w);
+      inf = q.t === 'blank' && norm((w.ex.match(/\*([^*]+)\*/) || [])[1] || '') !== norm(w.w),
+      wStar = !!S.sets.find((x) => x.id === w.s.id)?.prog?.[w.id]?.star;
     const head = {
       mean: `<p class="mut">이 단어의 뜻은 무엇일까요?</p><h2 class="big" lang="en" style="${fs(w.w, 12, 58)}">${esc(w.w)}</h2>`,
       blank: `<p class="mut">빈칸에 들어갈 단어는 무엇일까요?${inf ? ' 문장에서는 모양이 조금 바뀌어요.' : ''}</p><h2 class="mid" lang="en">${ex}</h2>${trH(w, w.key, '')}`,
@@ -1000,7 +1000,7 @@
       : dn
         ? ''
         : `<form class="sp" data-f="spell"><input id="sp" lang="en" aria-label="영어 단어" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="b p">확인</button></form>`;
-    return `<section class="q pad"><div class="prog"><button class="ic" data-a="quit" aria-label="그만 풀기">${I.x}</button>${progH(z.i, z.qs.length)}</div><div class="ask">${head}</div><div style="display:grid;gap:14px">${bodyH}${dn ? `${q.t === 'mean' ? `<p class="sr" role="status">${q.ok ? '맞았어요' : `정답은 ${esc(w.ko)}`}</p>` : q.t === 'listen' ? `<div class="fb" role="status"><p><b lang="en">${esc(w.w)}</b></p></div>` : `${q.t === 'spell' ? spellH(q, w) : ''}<div class="fb" role="status">${q.t === 'spell' ? `<p class="right">${q.ok ? '<span class="sr">맞았어요</span>' : `<span class="mut">${q.near ? '아까워요, 정답은' : '정답'}</span>`}<b lang="en">${esc(w.w)}</b>${sayB(w.w, '다시 듣기')}</p>` : `${q.ok ? '<h3>맞았어요</h3>' : ''}<p>${q.ok ? '' : '<span class="mut">정답</span> '}<b lang="en">${esc(w.w)}</b></p>`}<div class="pen sns">${senH(w)}</div>${q.t === 'blank' ? `<p lang="en">${esc(w.en)}</p>` : w.ex ? `<p lang="en">${exH(w.ex)}</p>${trH(w)}` : ''}</div>`}<button class="b p" id="nx" data-a="nextq">${z.i + 1 < z.qs.length ? '다음 문제' : '결과 보기'}</button>` : q.os ? '' : '<button class="b" data-a="giveup">모르겠어요</button>'}</div></section>`;
+    return `<section class="q pad"><div class="prog"><button class="ic" data-a="quit" aria-label="그만 풀기">${I.x}</button>${progH(z.i, z.qs.length)}${dn ? `<button class="ic qst" data-a="star" data-v="${esc(w.key)}" aria-pressed="${wStar}" aria-label="별표" ${wStar ? 'style="color:var(--pen)"' : ''}>${wStar ? I.star.replace('<path', '<path fill="currentColor"') : I.star}</button>` : ''}</div><div class="ask">${head}</div><div style="display:grid;gap:14px">${bodyH}${dn ? `${q.t === 'mean' ? `<p class="sr" role="status">${q.ok ? '맞았어요' : `정답은 ${esc(w.ko)}`}</p>` : q.t === 'listen' ? `<div class="fb" role="status"><p><b lang="en">${esc(w.w)}</b></p></div>` : `${q.t === 'spell' ? spellH(q, w) : ''}<div class="fb" role="status">${q.t === 'spell' ? `<p class="right">${q.ok ? '<span class="sr">맞았어요</span>' : `<span class="mut">${q.near ? '아까워요, 정답은' : '정답'}</span>`}<b lang="en">${esc(w.w)}</b>${sayB(w.w, '다시 듣기')}</p>` : `${q.ok ? '<h3>맞았어요</h3>' : ''}<p>${q.ok ? '' : '<span class="mut">정답</span> '}<b lang="en">${esc(w.w)}</b></p>`}<div class="pen sns">${senH(w)}</div>${q.t === 'blank' ? `<p lang="en">${esc(w.en)}</p>` : w.ex ? `<p lang="en">${exH(w.ex)}</p>${trH(w)}` : ''}</div>`}<button class="b p" id="nx" data-a="nextq">${z.i + 1 < z.qs.length ? '다음 문제' : '결과 보기'}</button>` : q.os ? '' : '<button class="b" data-a="giveup">모르겠어요</button>'}</div></section>`;
   };
   /* 철자 쓰기에서 쓴 답. 맞으면 초록 테두리와 체크, 틀리면 흐리게 하고 정답과 다른 글자에만 밑줄을 긋는다 */
   const spellH = (q, w) => {

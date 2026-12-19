@@ -782,6 +782,10 @@ main {
 .prog .ic {
   margin-left: -12px;
 }
+.prog .qst {
+  margin-left: 4px;
+  margin-right: -12px;
+}
 /* 첫 카드에서도 자리를 차지해 바가 움직이지 않게 */
 .prog .ic[disabled] {
   visibility: hidden;

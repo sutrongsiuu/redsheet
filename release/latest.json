@@ -1,8 +1,8 @@
 {
-  "version": "1.0.25",
-  "file": "app-1.0.25.json",
-  "sha256": "84ccd18048a641a28dc5f7f62b623067b4b2291ca51b2ad16e242174e3996369",
-  "sig": "leO19Uq2XL274WXFrXsZ2V/tqdoRpUQjt68Tjt7GHZZQiU3qnf5rqscTEtUn1QopEw/qf8gzf9jU+oR2EwGbAQ==",
-  "notes": "모든 단어 다시에서 고른 문제 종류로 못 나오던 단어들(예: 빈칸 표시가 없는 단어)이 몰래 빠지던 것을 고침: 이제 섞여 들어오면 철자 쓰기로 돌려 모든 문제가 빠짐없이 나온다",
-  "date": "2026-12-19T14:41:23.332Z"
+  "version": "1.0.26",
+  "file": "app-1.0.26.json",
+  "sha256": "8831875c4ba29701a498e4920edad7024bf8fef9e97e5475be7961efad9e8190",
+  "sig": "F6dI8XHf3oqlo7jV3TdclN9Kv2ekMmcQ6z0K48Lae+pRYkuRtw2DkOpG91MEE8Kcpb8onqettoiruwJ+iO0pBw==",
+  "notes": "문제를 푼 뒤 위쪽 진행 바 오른쪽에 별표 단추가 떠서 맞든 틀리든 그 단어를 바로 별표할 수 있게 함",
+  "date": "2026-12-19T15:22:40.559Z"
 }
