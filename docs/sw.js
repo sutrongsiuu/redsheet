@@ -1,17 +1,17 @@
 'use strict';
 // 아이폰 앱을 인터넷 없이도 열리게 하고, 새 버전을 미리 받아 두는 부분. 아래 세 줄은 tools/web.js가 채운다.
-const VERSION = '1.0.10';
-const NOTES = '카드를 옆으로 밀다가 다시 두면 가린 시트가 조금씩 위로 올라오던 것 고침';
+const VERSION = '1.0.11';
+const NOTES = '카드를 가로로 밀 때 세로 스크롤이 흔들리거나 시트를 누를 때 스크롤이 움직이던 것 고침';
 const FILES = {
   "index.html": "6f119afef2047982ab9c63d372eb713a2e31288430b3fb636649f938ec7bcb12",
-  "native.js": "fb827c4a0d75e2e77137a253f3505d190b30de53ebc9f90c155ee025f29ccbb9",
+  "native.js": "6f687b942be558d14c9a0ac3143862b135f16e1ba45607b16fe05e7998bc7509",
   "manifest.webmanifest": "dd9a9c89be429ea60ec55b5ffdfe2071ef38edd426f9daedbd1f705fa63ae553",
   "fonts/fonts.css": "2a2fa14fc32a880f2c992fa7de878f76a652b38aace2116f91417fceaed1fc90",
-  "app.js": "7ee63527e4d3f0fe5361d6a12f4120dcb7385c4874cc02aa3f5f9cb0627466b5",
+  "app.js": "23573c3945afac12467752a9f769246aed0e4c8f7d061c0f4315545803551a4c",
   "api.js": "1e34207329a1d27a1d57c92f36da7b1edf28a60ed945628fe8146f8e370e493b",
   "sync.js": "4e3935b15f8a351b06a7101717fd4f092d913b64ed04c22e4e6315596cf6e747",
   "qr.js": "ce683675d553b9548cb470ba7991054cf8b6b2bfd48d837236482f0ad88d1501",
-  "style.css": "9459f612546c9f74a1a78c568731cce8c04f1cfe30d245dddd11b2b95e2e9a41",
+  "style.css": "63c00cb468ade1c2150a65f2599641f4ee3e05f87a564beb1866c7f87ad38a77",
   "icon-180.png": "549aa60f12f2432b902f2427a2f85ac9eebc3f35f37f9b6b89a4b76106eb027a",
   "icon-192.png": "f7bca98e7f6cfb7a3c000a262315a1ebad6ffcc092dde29850a2f9fb59200b1a",
   "icon-512.png": "e5a29870f72780db42962c6d68ca643e4cb9905861b886639a505a45832fc2a1"

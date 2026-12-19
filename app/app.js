@@ -2099,7 +2099,6 @@
     U.cov.delete(k.card ? k.ord[k.i] : k.id + '/' + k.ord[k.i]);
     $('stage').classList.toggle('open', v);
     $('stage').querySelector('.sheet').setAttribute('aria-label', sheetL(k));
-    if (v && main.scrollHeight > main.clientHeight) $('stage').querySelector('.back').scrollIntoView({ block: 'nearest' }); // 카드가 화면보다 길어 스크롤이 있을 때만 뜻이 보이게 내린다
     clearTimeout(st);
     st = setTimeout(() => {
       if ($('stage')) show();

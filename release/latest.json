@@ -1,8 +1,8 @@
 {
-  "version": "1.0.10",
-  "file": "app-1.0.10.json",
-  "sha256": "a33988baf35b433ff9845a98e5df2a265fb28dc6b1161e4c2ef2840d8ccedf2e",
-  "sig": "5tYbIx5dE+gKtQMFh7JITqNqYnz4FVXw51Xj6EhHMWNMnJm0lrJ1wSpH8FLpy6ErOT4LDJxpZ9O/JfsYNCzbBA==",
-  "notes": "카드를 옆으로 밀다가 다시 두면 가린 시트가 조금씩 위로 올라오던 것 고침",
-  "date": "2026-12-19T06:50:34.006Z"
+  "version": "1.0.11",
+  "file": "app-1.0.11.json",
+  "sha256": "984ad2b7ed9990644a3520c71e38f739e4947022d1f084f80561332cfc94d8dc",
+  "sig": "nZxs/4EO6pFILmlj5wlMzV/38paMKzuVAC8UFFSI+j7EvUIrs4J2FwFPyYl38Hc+ToAP3R7cQNkZDrb85J7YCw==",
+  "notes": "카드를 가로로 밀 때 세로 스크롤이 흔들리거나 시트를 누를 때 스크롤이 움직이던 것 고침",
+  "date": "2026-12-19T08:15:08.781Z"
 }

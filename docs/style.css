@@ -667,8 +667,11 @@ main {
 .fly .prog {
   visibility: hidden;
 }
-/* 손가락으로 미는 중 */
+/* 손가락으로 미는 중: 가린 상태에서는 브라우저의 세로 팬을 막아 가로 스와이프에 세로 스크롤이 섞이지 않게 한다. 시트를 내렸을 때만 뜻이 긴 경우 세로 스크롤이 필요하다 */
 #stage {
+  touch-action: none;
+}
+#stage.open {
   touch-action: pan-y;
 }
 .drag > .front,
