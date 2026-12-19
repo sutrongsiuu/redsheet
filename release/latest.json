@@ -1,8 +1,8 @@
 {
-  "version": "1.0.9",
-  "file": "app-1.0.9.json",
-  "sha256": "c34f8efe25d3812d2a5b7c460c55ddf4fd01eeab20191a73e2d758709569cef0",
-  "sig": "4/npRwTVYDqV6SaoYZfgmWdY/STJAy7y4qLYxFU2xgWP0HgT3RBXGlXOrV9h6qZbI0zh5xty3GUARBpg7qErAg==",
-  "notes": "첫 화면이 단어장, 예문 번역은 늘 가리기(카드마다 눌러서 보기), 아이폰 목소리 자연스럽게, 카드와 뜻이 화면에 꼭 맞게",
-  "date": "2026-12-19T06:00:24.800Z"
+  "version": "1.0.10",
+  "file": "app-1.0.10.json",
+  "sha256": "a33988baf35b433ff9845a98e5df2a265fb28dc6b1161e4c2ef2840d8ccedf2e",
+  "sig": "5tYbIx5dE+gKtQMFh7JITqNqYnz4FVXw51Xj6EhHMWNMnJm0lrJ1wSpH8FLpy6ErOT4LDJxpZ9O/JfsYNCzbBA==",
+  "notes": "카드를 옆으로 밀다가 다시 두면 가린 시트가 조금씩 위로 올라오던 것 고침",
+  "date": "2026-12-19T06:50:34.006Z"
 }

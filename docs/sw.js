@@ -1,13 +1,13 @@
 'use strict';
 // 아이폰 앱을 인터넷 없이도 열리게 하고, 새 버전을 미리 받아 두는 부분. 아래 세 줄은 tools/web.js가 채운다.
-const VERSION = '1.0.9';
-const NOTES = '첫 화면이 단어장, 예문 번역은 늘 가리기(카드마다 눌러서 보기), 아이폰 목소리 자연스럽게, 카드와 뜻이 화면에 꼭 맞게';
+const VERSION = '1.0.10';
+const NOTES = '카드를 옆으로 밀다가 다시 두면 가린 시트가 조금씩 위로 올라오던 것 고침';
 const FILES = {
   "index.html": "6f119afef2047982ab9c63d372eb713a2e31288430b3fb636649f938ec7bcb12",
-  "native.js": "072e4644c985c5a60f86289f0cba833ab36aec65832d551008faae24e3245d22",
+  "native.js": "fb827c4a0d75e2e77137a253f3505d190b30de53ebc9f90c155ee025f29ccbb9",
   "manifest.webmanifest": "dd9a9c89be429ea60ec55b5ffdfe2071ef38edd426f9daedbd1f705fa63ae553",
   "fonts/fonts.css": "2a2fa14fc32a880f2c992fa7de878f76a652b38aace2116f91417fceaed1fc90",
-  "app.js": "58396e00f41844cf52a8700f6d00336972e5e7a2a18da3901d7a9874adf81266",
+  "app.js": "7ee63527e4d3f0fe5361d6a12f4120dcb7385c4874cc02aa3f5f9cb0627466b5",
   "api.js": "1e34207329a1d27a1d57c92f36da7b1edf28a60ed945628fe8146f8e370e493b",
   "sync.js": "4e3935b15f8a351b06a7101717fd4f092d913b64ed04c22e4e6315596cf6e747",
   "qr.js": "ce683675d553b9548cb470ba7991054cf8b6b2bfd48d837236482f0ad88d1501",

@@ -3039,7 +3039,7 @@
     const s = e.target.closest?.('#stage'),
       p = e.touches[0];
     if (s && e.touches.length === 1 && !e.target.closest('.tabs, .act') && deck() && !deck().done && !String(getSelection()).trim())
-      sw = { s, x: p.clientX, y: p.clientY, at: e.timeStamp, dx: 0, on: false };
+      sw = { s, x: p.clientX, y: p.clientY, at: e.timeStamp, dx: 0, on: false, y0: main.scrollTop };
   }, { passive: true });
   document.addEventListener('touchmove', (e) => {
     if (!sw) return;
@@ -3058,10 +3058,11 @@
   }, { passive: false });
   document.addEventListener('touchend', (e) => {
     if (!sw?.on) return drop1();
-    const { dx, at } = sw,
+    const { dx, at, y0 } = sw,
       go = swipe(dx) || (Math.abs(dx) > 40 && Math.abs(dx) / (e.timeStamp - at) > 0.5);
     if (e.cancelable) e.preventDefault();
     drop1();
+    if (main.scrollTop !== y0) main.scrollTop = y0; // 가로로 미는 동안 쌓인 세로 스크롤을 되돌린다. 카드를 제자리에 두든, 넘기든 시트가 밀려 올라가지 않게
     if (!go) return;
     U.dx = dx;
     step(dx < 0);
