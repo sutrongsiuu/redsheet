@@ -1,8 +1,8 @@
 {
-  "version": "1.0.16",
-  "file": "app-1.0.16.json",
-  "sha256": "4245d764322768e9e4bf63e329e37f9afd8c85dc48688dfd02b88191bea6cc83",
-  "sig": "ssPvitzDf1AR+0T3xTm2v/NVHi2vitykH4vvkg9aHlFWQo7/0ocn7F1pAn6mQXDQmJ8gpe3474cmp5G9tAsHDg==",
-  "notes": "아이폰 무음 스위치에서도 발음이 들리게 무음 <audio> 재생을 늘 깔아 둠. 앱을 내렸다 올려도 재생 종류를 다시 playback으로 돌린다",
-  "date": "2026-12-19T10:26:25.257Z"
+  "version": "1.0.17",
+  "file": "app-1.0.17.json",
+  "sha256": "e0329b6e7b6b86b7ca870cedfb5c1a04dafb3bab52b52a9109962deabef490bf",
+  "sig": "2ocsD8WhV7K8AuywfBQhAdnJuqjdEfxOo7SkuWACsBkPh3mjNDLMn9PQ91as0e1qL2VMmg2kwrbjHn50xvsGAg==",
+  "notes": "시트를 여닫거나 카드 위를 눌렀을 때 카드가 조금씩 위로 밀려 영단어와 위쪽 바 사이가 좁아지던 것 고침",
+  "date": "2026-12-19T10:38:19.623Z"
 }

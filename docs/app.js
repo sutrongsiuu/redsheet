@@ -3114,6 +3114,9 @@
     if (s && e.touches.length === 1 && !e.target.closest('.tabs, .act') && deck() && !deck().done && !String(getSelection()).trim())
       sw = { s, x: p.clientX, y: p.clientY, at: e.timeStamp, dx: 0, on: false, y0: main.scrollTop };
   }, { passive: true });
+  const restoreY = () => {
+    if (sw && main.scrollTop !== sw.y0) main.scrollTop = sw.y0;
+  };
   document.addEventListener('touchmove', (e) => {
     if (!sw) return;
     const p = e.touches[0],
@@ -3122,26 +3125,32 @@
     if (!sw.on) {
       if (e.touches.length > 1 || String(getSelection()).trim()) return drop1();
       if (Math.hypot(dx, dy) < 10) return;
-      if (Math.abs(dx) < Math.abs(dy) * 1.3) return drop1();
+      if (Math.abs(dx) < Math.abs(dy) * 1.3) {
+        // 가로 스와이프가 아니면 카드 흔들기는 멈추지만, 시트가 열린 동안 브라우저의 pan-y로 밀려난 세로 스크롤을 touchend에서 되돌릴 수 있게 sw는 남긴다
+        sw.s.classList.remove('drag', 'go-l', 'go-r');
+        sw.off = true;
+        return;
+      }
       sw.on = true;
     }
+    if (sw.off) return;
     if (e.cancelable) e.preventDefault();
     sw.dx = dx;
     swipe(dx);
   }, { passive: false });
   document.addEventListener('touchend', (e) => {
-    if (!sw?.on) return drop1();
-    const { dx, at, y0 } = sw,
-      go = swipe(dx) || (Math.abs(dx) > 40 && Math.abs(dx) / (e.timeStamp - at) > 0.5);
-    if (e.cancelable) e.preventDefault();
+    if (!sw) return;
+    const { dx, at, on } = sw,
+      go = on && (swipe(dx) || (Math.abs(dx) > 40 && Math.abs(dx) / (e.timeStamp - at) > 0.5));
+    if (on && e.cancelable) e.preventDefault();
+    restoreY(); // 탭이나 세로 움직임 중에 시트가 열려 있어 pan-y로 밀려난 메인 스크롤을 되돌린다. 매번 상호작용마다 카드가 조금씩 위로 밀리는 것을 막는다
     drop1();
-    if (main.scrollTop !== y0) main.scrollTop = y0; // 가로로 미는 동안 쌓인 세로 스크롤을 되돌린다. 카드를 제자리에 두든, 넘기든 시트가 밀려 올라가지 않게
     if (!go) return;
     U.dx = dx;
     step(dx < 0);
     U.dx = 0;
   }, { passive: false });
-  document.addEventListener('touchcancel', drop1);
+  document.addEventListener('touchcancel', () => { restoreY(); drop1(); });
   document.addEventListener('scroll', hideP, true);
   addEventListener('resize', hideP);
   /* 다음 빈 칸으로 간다. 없으면 맨 아래에 만든다 */
