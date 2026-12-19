@@ -1,8 +1,8 @@
 {
-  "version": "1.0.26",
-  "file": "app-1.0.26.json",
-  "sha256": "8831875c4ba29701a498e4920edad7024bf8fef9e97e5475be7961efad9e8190",
-  "sig": "F6dI8XHf3oqlo7jV3TdclN9Kv2ekMmcQ6z0K48Lae+pRYkuRtw2DkOpG91MEE8Kcpb8onqettoiruwJ+iO0pBw==",
-  "notes": "문제를 푼 뒤 위쪽 진행 바 오른쪽에 별표 단추가 떠서 맞든 틀리든 그 단어를 바로 별표할 수 있게 함",
-  "date": "2026-12-19T15:22:40.559Z"
+  "version": "1.0.27",
+  "file": "app-1.0.27.json",
+  "sha256": "447b019920e7f645bc44c0f040bef1538a0c5a920a11b7927e78db01f3cad8a2",
+  "sig": "ZEbs1l6J02e6bleI+tHoLlj+0nFzYknofJ5ijQaxmfGG7S+E1RfGekn5WJvvBHbxIdCANx2bnB9nFtmKw4dBCw==",
+  "notes": "버전 1.0.27: 문제를 몇 개 풀고 나면 아이폰에서 정답 효과음이 멎던 것 고침 — 발음 뒤 'interrupted'로 빠진 오디오를 되살리지 못하면 그 한 번은 울리지 않도록 되돌려, 멈춘 시계 위에 예약이 쌓여 소리가 아예 멎는 일을 막음. 겸사로 문제 머리글의 안내 문구를 지워 화면을 가볍게 함",
+  "date": "2026-12-19T15:54:24.116Z"
 }

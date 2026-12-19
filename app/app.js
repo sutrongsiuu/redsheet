@@ -140,8 +140,9 @@
   let actx = null;
   const wake = () => {
     try {
-      actx ??= new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state !== 'running') actx.resume(); // 아이폰은 앱을 내렸다 올리면 'interrupted'가 된다
+      // 아이폰은 앱을 내렸다 올리면 'interrupted', 가끔 'closed'까지 간다. 닫힌 것은 되살릴 수 없으니 새로 만든다
+      if (!actx || actx.state === 'closed') actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state !== 'running') actx.resume();
     } catch {}
   };
   // 아이폰 무음 스위치에서도 소리가 나게 한다.
@@ -207,12 +208,12 @@
   const ding = async (test) => {
     if ((!SND.on && !test) || !(SND.vol > 0)) return;
     try {
-      actx ??= new (window.AudioContext || window.webkitAudioContext)();
-      // 아이폰은 발음을 읽은 뒤 오디오 장치가 'interrupted'로 빠진다. resume()으로 깨우되,
-      // 깨어난 뒤에도 state가 바로 'running'으로 안 바뀔 수 있으므로 그대로 오실레이터를 예약한다.
-      // (손가락 손잡이에서 이미 깨우고 있어 다음 프레임에 소리가 흐른다)
+      if (!actx || actx.state === 'closed') actx = new (window.AudioContext || window.webkitAudioContext)();
+      // 아이폰은 발음을 읽은 뒤 오디오 장치가 'interrupted'로 빠진다. resume()을 기다려 'running'이 될 때만 예약한다.
+      // 멈춘 currentTime 위에 오실레이터를 쌓으면 그 소리도 안 나고 다음 번 ding까지 꼬여 효과음이 아예 멎는다
       if (actx.state !== 'running') {
         try { await actx.resume(); } catch {}
+        if (actx.state !== 'running') return;
       }
       const t0 = actx.currentTime + 0.02,
         out = actx.createGain();
@@ -980,13 +981,12 @@
         q.t === 'blank'
           ? esc(w.ex).replace(/\*([^*]+)\*/g, dn ? '<mark>$1</mark>' : '<span class="blank">&nbsp;</span>')
           : '',
-      inf = q.t === 'blank' && norm((w.ex.match(/\*([^*]+)\*/) || [])[1] || '') !== norm(w.w),
       wStar = !!S.sets.find((x) => x.id === w.s.id)?.prog?.[w.id]?.star;
     const head = {
-      mean: `<p class="mut">이 단어의 뜻은 무엇일까요?</p><h2 class="big" lang="en" style="${fs(w.w, 12, 58)}">${esc(w.w)}</h2>`,
-      blank: `<p class="mut">빈칸에 들어갈 단어는 무엇일까요?${inf ? ' 문장에서는 모양이 조금 바뀌어요.' : ''}</p><h2 class="mid" lang="en">${ex}</h2>${trH(w, w.key, '')}`,
-      spell: `<p class="mut">뜻에 맞는 영어 단어를 써 보세요.</p><h2 class="big pen" style="font-size:clamp(26px,7.4cqw,40px)">${esc(w.ko)}</h2><p lang="en">${esc(w.en)}</p>`,
-      listen: `<p class="mut">잘 듣고 뜻을 고르세요.</p><div><button class="b" data-a="say" data-v="${esc(w.w)}">다시 듣기</button></div>`,
+      mean: `<h2 class="big" lang="en" style="${fs(w.w, 12, 58)}">${esc(w.w)}</h2>`,
+      blank: `<h2 class="mid" lang="en">${ex}</h2>${trH(w, w.key, '')}`,
+      spell: `<h2 class="big pen" style="font-size:clamp(26px,7.4cqw,40px)">${esc(w.ko)}</h2><p lang="en">${esc(w.en)}</p>`,
+      listen: `<div><button class="b" data-a="say" data-v="${esc(w.w)}">다시 듣기</button></div>`,
     }[q.t];
     const bodyH = q.os
       ? `<div class="os">${q.os
