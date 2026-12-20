@@ -616,12 +616,12 @@ main {
     transform: translateY(calc(100% - 36px));
   }
   #stage > .act {
-    padding-block: 6px;
+    padding-block: 2px;
   }
   /* 휴대폰에서 외웠어요·다시 볼래요 단추를 손가락에 꼭 맞을 만큼만 낮춰 카드 공간을 넓힌다 */
   #stage > .act .b {
-    min-height: 44px;
-    padding: 6px 16px;
+    min-height: 38px;
+    padding: 3px 14px;
   }
   /* 밑의 네 탭도 같이 낮춰 카드 쪽 공간을 늘린다 */
   nav button {
@@ -1453,7 +1453,7 @@ div.tr {
 .bh .b {
   min-height: 46px;
 }
-:is(#dlg, #edl) {
+:is(#dlg, #edl, #upd) {
   width: min(660px, calc(100vw - 32px));
   height: min(760px, calc(100vh - 48px));
   max-height: none;
@@ -1466,18 +1466,24 @@ div.tr {
   overflow: hidden;
   -webkit-app-region: no-drag;
 }
-:is(#dlg, #edl)[open] {
+:is(#dlg, #edl, #upd)[open] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   animation: rise 0.22s ease-out;
 }
-:is(#dlg, #edl)::backdrop {
+:is(#dlg, #edl, #upd)::backdrop {
   background: #1b141699;
 }
 /* 단어 고치기 창은 내용만큼만 높다 */
 #edl {
   height: fit-content;
   max-height: min(820px, calc(100vh - 48px));
+}
+/* 업데이트 안내 창은 간단해서 더 작고, 내용만큼만 높다 */
+#upd {
+  width: min(440px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: min(560px, calc(100vh - 48px));
 }
 #edl .wh input {
   font-size: 20px;
@@ -2204,6 +2210,68 @@ div.tr {
   flex: 1 1 220px;
   font-size: 15px;
 }
+/* 품사 비율: 접어 두면 지금 설정만 한 줄로 보여 주고, 펼치면 품사마다 한 줄 */
+.disc {
+  border-bottom: 1px solid var(--line);
+}
+.disc > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-block: 14px;
+  padding-right: 24px;
+  position: relative;
+  cursor: pointer;
+  list-style: none;
+}
+.disc > summary::-webkit-details-marker {
+  display: none;
+}
+.disc > summary > :first-child {
+  font-weight: 600;
+}
+.disc > summary > .mut {
+  font-size: 15px;
+}
+.disc > summary::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-right: 1.5px solid var(--mut);
+  border-bottom: 1.5px solid var(--mut);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.15s;
+}
+.disc[open] > summary::after {
+  transform: translateY(-30%) rotate(-135deg);
+}
+.disc > .poss {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 14px;
+}
+.pos-ln {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+.pos-ln > span {
+  font-size: 14px;
+  color: var(--mut);
+}
+.poss .chips {
+  gap: 6px;
+}
+.poss .chip {
+  min-height: 34px;
+  padding: 2px 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
 @container (min-width:560px) {
   .daily .ln {
     grid-template-columns: 6em minmax(0, 1fr);
@@ -2213,6 +2281,11 @@ div.tr {
   }
   .ln.top > label {
     padding-top: 11px;
+  }
+  .pos-ln {
+    grid-template-columns: 5em minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
   }
 }
 @container (min-width:760px) {

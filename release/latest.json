@@ -1,8 +1,8 @@
 {
-  "version": "1.0.28",
-  "file": "app-1.0.28.json",
-  "sha256": "b81df640a4e5a9e0e113c88392dc013196b350cb475245565f2f6fc74cac4e8b",
-  "sig": "82g71/sV3E0UxM1P57b9n/Mx084r7IbAFSsnIbt6ZF3r+onNxRtiYH9vJy0RO9NiAArOL4rNeizcuHHhNWUcCA==",
-  "notes": "자동 생성이 숙어·구동사로 몰리던 것 고침 — 품사를 고루 섞은 낱말 위주로 뽑고, 숙어는 자연스레 끼울 때만 드물게 넣게 함. 문제 풀이에 '이전 문제로' 단추를 넣어 바로 전 문제로 되돌아가 다시 풀 수 있게 하고, 되돌릴 때 채점과 틀린 단어 목록도 함께 되살림",
-  "date": "2026-12-20T11:20:58.950Z"
+  "version": "1.0.29",
+  "file": "app-1.0.29.json",
+  "sha256": "2bb72e592545058c3128784b47424060ce450dfe41eb10c0491617b1c3ac3e44",
+  "sig": "Nt8Byj2e955sG73g6bSNy51uAB6k6P9zPs+D/Z3OKy9JN0iDdCvWaR2gwxKw5BnCkPCAcXr5pXQU0EBg0rhqCQ==",
+  "notes": "설정 > 매일 받을 단어에 품사 비율 추가 — 명사·동사·형용사·부사·숙어·구동사를 각자 없음·적게·보통·많게로 골라 두면 API가 그 비율대로 단어를 뽑음. 설정 줄은 접어 둬서 평소엔 지금 설정만 한 줄로 보이고, 눌러 펼치면 품사별로 바꿀 수 있음",
+  "date": "2026-12-20T12:21:37.264Z"
 }
