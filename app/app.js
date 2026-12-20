@@ -46,6 +46,7 @@
     del: '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.5 10.5v5.5M13.5 10.5v5.5"/></svg>',
     x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     edit: '<svg viewBox="0 0 24 24"><path d="M5 19l1-4.2L15.6 5.2a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L9.2 18 5 19zM13.8 7l3.2 3.2"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6zM18.5 15.5l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7z"/></svg>',
   };
   /* 고른 뒤 보기 끝에 붙는 표시. 정답은 체크, 틀리게 고른 것은 엑스 */
   const MARK = {
@@ -80,7 +81,7 @@
   ];
   const POS_W = ['없음', '적게', '보통', '많게'];
   const POS_DEF = { noun: 2, verb: 2, adj: 2, adv: 2, idiom: 1 };
-  const TYPE = { mean: '뜻 고르기', blank: '빈칸 채우기', spell: '철자 쓰기', listen: '듣고 맞히기', card: '카드로 보기' };
+  const TYPE = { mean: '뜻 고르기', spell: '철자 쓰기', listen: '듣고 맞히기', card: '카드로 보기', blank: '예문 쓰기' };
   const GAP = [0, 1, 3, 7, 14, 30, 60];
   const ERR = {
     no_key: 'API 키를 먼저 넣어 주세요.',
@@ -219,10 +220,17 @@
     if ((!SND.on && !test) || !(SND.vol > 0)) return;
     try {
       if (!actx || actx.state === 'closed') actx = new (window.AudioContext || window.webkitAudioContext)();
-      // 아이폰은 발음을 읽은 뒤 오디오 장치가 'interrupted'로 빠진다. resume()을 기다려 'running'이 될 때만 예약한다.
-      // 멈춘 currentTime 위에 오실레이터를 쌓으면 그 소리도 안 나고 다음 번 ding까지 꼬여 효과음이 아예 멎는다
-      if (actx.state !== 'running') {
+      // 아이폰은 발음 뒤 'interrupted'로 빠지고 resume()이 바로 'running'으로 안 돌아온다.
+      // 짧게 몇 번 깨우다가 그래도 안 되면 소리 장치를 아예 새로 만들어 되살린다.
+      // 멈춘 currentTime 위에 오실레이터를 쌓으면 다음 번 ding까지 꼬여 효과음이 아예 멎는다
+      for (let i = 0; i < 6 && actx.state !== 'running'; i++) {
         try { await actx.resume(); } catch {}
+        if (actx.state !== 'running') await new Promise((r) => setTimeout(r, 30));
+      }
+      if (actx.state !== 'running') {
+        try { await actx.close(); } catch {}
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state !== 'running') { try { await actx.resume(); } catch {} }
         if (actx.state !== 'running') return;
       }
       const t0 = actx.currentTime + 0.02,
@@ -315,7 +323,7 @@
     mem: false,
     slow: false,
     sets: [],
-    cfg: { level: 'mid', count: 10, pos: { ...POS_DEF }, topic: '', auto: false, time: '08:00', autoFrom: '', autoLast: '', exHide: true, quizN: 20, qtype: 'mean', cardSay: false, color: 'red', tone: 'vivid', mode: 'auto' },
+    cfg: { level: 'mid', count: 10, pos: { ...POS_DEF }, topic: '', auto: false, time: '08:00', autoFrom: '', autoLast: '', exHide: true, quizN: 20, qtype: 'mean', blankLv: 'mid', cardSay: false, color: 'red', tone: 'vivid', mode: 'auto' },
     days: {},
     covered: [],
     rev: '', // 마지막으로 다른 기기와 맞춘 자리
@@ -876,7 +884,7 @@
   /* 문제 */
   /* 문제 종류는 한 가지만 고른다. fit은 그 종류로 낼 수 있는 단어만 남긴다 */
   const qtype = () => (S.cfg.qtype === 'listen' && !canSay() ? 'mean' : S.cfg.qtype),
-    fit = (ws, t = qtype()) => (t === 'blank' ? ws.filter((w) => /\*[^*]+\*/.test(w.ex)) : t === 'spell' ? ws.filter((w) => norm(w.w)) : ws);
+    fit = (ws, t = qtype()) => (t === 'spell' ? ws.filter((w) => norm(w.w)) : ws);
   const types = () => Object.entries(TYPE).filter(([k]) => k !== 'listen' || canSay());
   /* 문제 수: 전체에서 무작위는 정한 만큼(0이면 전부), 나머지는 20개까지 */
   const qCount = (k, n) => Math.min(n, k === 'all' ? S.cfg.quizN || n : 20),
@@ -886,6 +894,10 @@
     };
   const vCount = (n) =>
     `<div class="qn"><label for="qn">${qtype() === 'card' ? '카드 수' : '문제 수'}</label><input id="qn" type="number" inputmode="numeric" min="1" max="${n}" value="${qCount('all', n)}"><span class="mut">/ 전체 ${n}개</span><div class="chips">${[...[10, 20, 50, 100].filter((x) => x < n), 0].map((x) => `<button class="chip" id="qn-${x}" data-a="qn" data-v="${x}" aria-pressed="${x ? S.cfg.quizN === x : qCount('all', n) === n}">${x ? x + '개' : '전체'}</button>`).join('')}</div></div>`;
+  const vBlankLv = () =>
+    `<div><h3 id="l-blv">예문 난이도</h3><div class="chips" role="radiogroup" aria-labelledby="l-blv">${Object.entries(LV)
+      .map(([k, v]) => `<button class="chip" id="blv-${k}" role="radio" data-a="blanklv" data-v="${k}" aria-checked="${(S.cfg.blankLv || 'mid') === k}">${v[0]}</button>`)
+      .join('')}</div></div>`;
   const vQuiz = () => {
     const z = U.quiz;
     if (z) return z.end ? vRes(z) : z.card ? vQCard(z) : vAsk(z);
@@ -908,17 +920,15 @@
             .join('')}</div>${U.scope === 'all' ? vCount(fit(c.all).length) : ''}<div><h3 id="l-ty">문제 종류</h3><div class="chips" role="radiogroup" aria-labelledby="l-ty">${types()
             .map(
               ([k, v]) =>
-                `<button class="chip" id="ty-${k}" role="radio" data-a="type" data-v="${k}" aria-checked="${qtype() === k}">${v}</button>`,
+                `<button class="chip${k === 'blank' ? ' ai' : ''}" id="ty-${k}" role="radio" data-a="type" data-v="${k}" aria-checked="${qtype() === k}">${k === 'blank' ? I.spark : ''}${v}</button>`,
             )
             .join(
               '',
-            )}</div></div><div class="opt2">${qtype() === 'card' ? sayT() : ''}</div><button class="b p" id="start" data-a="start" ${fit(c[U.scope]).length ? '' : 'disabled'}>${startL()}</button>`
+            )}</div></div><div class="opt2">${qtype() === 'card' ? sayT() : qtype() === 'blank' ? vBlankLv() : ''}</div><button class="b p" id="start" data-a="start" ${fit(c[U.scope]).length ? '' : 'disabled'}>${startL()}</button>`
         : '<p>설정에서 시간과 주제를 정하면 새 단어가 오고, 바로 문제로 풀 수 있어요.</p><button class="b p" data-a="sec" data-v="daily">설정하기</button>'
     }</section>`;
   };
   const mk = (w, t, pool) => {
-    // 모든 문제 다시에서 섞여 들어온 단어가 빈칸으로 못 나오면 철자 쓰기로 돌려 빠짐없이 나오게 한다
-    if (t === 'blank' && !/\*[^*]+\*/.test(w.ex)) t = 'spell';
     const f = t === 'blank' ? 'w' : 'ko',
       seen = new Set([norm(w.w)]),
       ks = new Set([w[f]]);
@@ -939,6 +949,20 @@
     if (!ws.length) return toast('이 종류로 낼 수 있는 단어가 없어요.');
     const pool = all(),
       z = { t, i: 0, n: ws.length, right: 0, miss: [], ids: new Set(ws.map((w) => w.s.id)), keys: ws.map((w) => w.key) };
+    if (t === 'blank') {
+      const level = LV[S.cfg.blankLv] ? S.cfg.blankLv : 'mid';
+      U.quiz = {
+        ...z,
+        qs: ws.map((w) => ({ w, t: 'blank', ko: '', ref: '', a: null, ok: null, near: false, grade: null, pending: '', grading: false, grErr: null })),
+        log: [],
+        gen: { level, busy: false, err: null, ctl: null },
+      };
+      U.tab = 'quiz';
+      U.said = null;
+      show(true);
+      runBlankGen();
+      return;
+    }
     U.quiz =
       t === 'card'
         ? { ...z, card: true, ord: ws.map((w) => w.key), ws: new Map(ws.map((w) => [w.key, w])), open: false, log: [] }
@@ -948,10 +972,54 @@
     show(true);
     cue();
   };
+  /* 빈칸 채우기 예문을 한 번에 받는다. 실패하면 다시 누를 때까지 멈춰 둔다 */
+  const runBlankGen = async () => {
+    const z = U.quiz;
+    if (!z || z.t !== 'blank') return;
+    const ctl = new AbortController();
+    z.gen = { ...z.gen, busy: true, err: null, ctl };
+    show();
+    const items = z.qs.map((q) => ({ w: q.w.w, ko: q.w.ko, pos: q.w.pos }));
+    try {
+      const list = await askBlankGen(items, z.gen.level, ctl.signal);
+      if (U.quiz !== z) return;
+      const arr = Array.isArray(list) ? list : [];
+      // 받은 순서가 흐트러지거나 빠져도 단어 이름으로 맞춰 넣는다. 하나라도 비면 오류로 본다
+      const used = new Set();
+      z.qs.forEach((q, i) => {
+        const key = norm(q.w.w);
+        let hit = null;
+        if (arr[i] && norm(String(arr[i].w || '')) === key) {
+          hit = arr[i];
+          used.add(i);
+        } else {
+          const j = arr.findIndex((x, k) => !used.has(k) && norm(String(x?.w || '')) === key);
+          if (j >= 0) {
+            hit = arr[j];
+            used.add(j);
+          }
+        }
+        q.ko = str(hit?.ko, 400).trim();
+        q.ref = str(hit?.en, 400).trim();
+      });
+      if (z.qs.some((q) => !q.ko || !q.ref)) throw { code: 'refused' };
+      z.gen.busy = false;
+      z.gen.ctl = null;
+      show(true);
+      cue();
+    } catch (e) {
+      if (U.quiz !== z) return;
+      z.gen.busy = false;
+      z.gen.ctl = null;
+      if (e?.code !== 'cancelled') z.gen.err = e;
+      show();
+    }
+  };
   const cue = () => {
     const q = U.quiz?.qs?.[U.quiz.i];
     if (q?.t === 'listen' && q.a === null) say(q.w.w);
     if (q?.t === 'spell' && q.a === null) $('sp')?.focus();
+    if (q?.t === 'blank' && q.a === null && !q.grading) $('sp')?.focus();
   };
   /* 문제 탭의 카드: 외웠어요는 맞음, 다시 볼래요는 틀림으로 복습 날짜에 남는다 */
   const cardW = (z, key) => all().find((x) => x.key === key) || z.ws.get(key);
@@ -989,17 +1057,13 @@
   };
   /* 뜻 고르기는 보기에 정답이 표시되므로 아래에 또 쓰지 않는다. 듣고 맞히기는 들은 단어만 글자로 보여 준다 */
   const vAsk = (z) => {
+    if (z.t === 'blank') return vBlank(z);
     const q = z.qs[z.i],
       w = q.w,
       dn = q.a !== null,
-      ex =
-        q.t === 'blank'
-          ? esc(w.ex).replace(/\*([^*]+)\*/g, dn ? '<mark>$1</mark>' : '<span class="blank">&nbsp;</span>')
-          : '',
       wStar = !!S.sets.find((x) => x.id === w.s.id)?.prog?.[w.id]?.star;
     const head = {
       mean: `<h2 class="big" lang="en" style="${fs(w.w, 12, 58)}">${esc(w.w)}</h2>`,
-      blank: `<h2 class="mid" lang="en">${ex}</h2>${trH(w, w.key, '')}`,
       spell: `<h2 class="big pen" style="font-size:clamp(26px,7.4cqw,40px)">${esc(w.ko)}</h2><p lang="en">${esc(w.en)}</p>`,
       listen: `<div><button class="b" data-a="say" data-v="${esc(w.w)}">다시 듣기</button></div>`,
     }[q.t];
@@ -1015,7 +1079,37 @@
       : dn
         ? ''
         : `<form class="sp" data-f="spell"><input id="sp" lang="en" aria-label="영어 단어" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="b p">확인</button></form>`;
-    return `<section class="q pad"><div class="prog"><button class="ic" data-a="quit" aria-label="그만 풀기">${I.x}</button><button class="ic" data-a="qprev" aria-label="이전 문제로"${z.log?.length ? '' : ' disabled'}>${I.prev}</button>${progH(z.i, z.qs.length)}${dn ? `<button class="ic qst" data-a="star" data-v="${esc(w.key)}" aria-pressed="${wStar}" aria-label="별표" ${wStar ? 'style="color:var(--pen)"' : ''}>${wStar ? I.star.replace('<path', '<path fill="currentColor"') : I.star}</button>` : ''}</div><div class="ask">${head}</div><div style="display:grid;gap:14px">${bodyH}${dn ? `${q.t === 'mean' ? `<p class="sr" role="status">${q.ok ? '맞았어요' : `정답은 ${esc(w.ko)}`}</p>` : q.t === 'listen' ? `<div class="fb" role="status"><p><b lang="en">${esc(w.w)}</b></p></div>` : `${q.t === 'spell' ? spellH(q, w) : ''}<div class="fb" role="status">${q.t === 'spell' ? `<p class="right">${q.ok ? '<span class="sr">맞았어요</span>' : `<span class="mut">${q.near ? '아까워요, 정답은' : '정답'}</span>`}<b lang="en">${esc(w.w)}</b>${sayB(w.w, '다시 듣기')}</p>` : `${q.ok ? '<h3>맞았어요</h3>' : ''}<p>${q.ok ? '' : '<span class="mut">정답</span> '}<b lang="en">${esc(w.w)}</b></p>`}<div class="pen sns">${senH(w)}</div>${q.t === 'blank' ? `<p lang="en">${esc(w.en)}</p>` : w.ex ? `<p lang="en">${exH(w.ex)}</p>${trH(w)}` : ''}</div>`}<button class="b p" id="nx" data-a="nextq">${z.i + 1 < z.qs.length ? '다음 문제' : '결과 보기'}</button>` : q.os ? '' : '<button class="b" data-a="giveup">모르겠어요</button>'}</div></section>`;
+    return `<section class="q pad"><div class="prog"><button class="ic" data-a="quit" aria-label="그만 풀기">${I.x}</button><button class="ic" data-a="qprev" aria-label="이전 문제로"${z.log?.length ? '' : ' disabled'}>${I.prev}</button>${progH(z.i, z.qs.length)}${dn ? `<button class="ic qst" data-a="star" data-v="${esc(w.key)}" aria-pressed="${wStar}" aria-label="별표" ${wStar ? 'style="color:var(--pen)"' : ''}>${wStar ? I.star.replace('<path', '<path fill="currentColor"') : I.star}</button>` : ''}</div><div class="ask">${head}</div><div style="display:grid;gap:14px">${bodyH}${dn ? `${q.t === 'mean' ? `<p class="sr" role="status">${q.ok ? '맞았어요' : `정답은 ${esc(w.ko)}`}</p>` : q.t === 'listen' ? `<div class="fb" role="status"><p><b lang="en">${esc(w.w)}</b></p></div>` : `${q.t === 'spell' ? spellH(q, w) : ''}<div class="fb" role="status">${q.t === 'spell' ? `<p class="right">${q.ok ? '<span class="sr">맞았어요</span>' : `<span class="mut">${q.near ? '아까워요, 정답은' : '정답'}</span>`}<b lang="en">${esc(w.w)}</b>${sayB(w.w, '다시 듣기')}</p>` : `${q.ok ? '<h3>맞았어요</h3>' : ''}<p>${q.ok ? '' : '<span class="mut">정답</span> '}<b lang="en">${esc(w.w)}</b></p>`}<div class="pen sns">${senH(w)}</div>${w.ex ? `<p lang="en">${exH(w.ex)}</p>${trH(w)}` : ''}</div>`}<button class="b p" id="nx" data-a="nextq">${z.i + 1 < z.qs.length ? '다음 문제' : '결과 보기'}</button>` : q.os ? '' : '<button class="b" data-a="giveup">모르겠어요</button>'}</div></section>`;
+  };
+  /* 빈칸 채우기: 한국어 예문을 영어로 쓰고 API로 문법·단어 오류를 본다. 예문 만들기와 채점 중, 오류 상태를 그린다 */
+  const vBlank = (z) => {
+    const q = z.qs[z.i],
+      w = q.w,
+      dn = q.a !== null,
+      wStar = !!S.sets.find((x) => x.id === w.s.id)?.prog?.[w.id]?.star;
+    const top = `<div class="prog"><button class="ic" data-a="quit" aria-label="그만 풀기">${I.x}</button><button class="ic" data-a="qprev" aria-label="이전 문제로"${z.log?.length ? '' : ' disabled'}>${I.prev}</button>${progH(z.i, z.qs.length)}${dn ? `<button class="ic qst" data-a="star" data-v="${esc(w.key)}" aria-pressed="${wStar}" aria-label="별표" ${wStar ? 'style="color:var(--pen)"' : ''}>${wStar ? I.star.replace('<path', '<path fill="currentColor"') : I.star}</button>` : ''}</div>`;
+    if (z.gen?.busy)
+      return `<section class="q pad">${top}<div class="ask"><h2 class="mid">예문을 만들고 있어요…</h2></div><div class="sk"><div class="lv"><i></i><i></i><i></i></div></div></section>`;
+    if (z.gen?.err)
+      return `<section class="q pad">${top}<div class="ask"><h2 class="mid">예문을 만들지 못했어요</h2><p class="mut">${esc(emsg(z.gen.err))}</p></div><div class="grc"><button class="b p" data-a="blankretry">다시 시도</button><button class="b" data-a="quit">그만 풀기</button></div></section>`;
+    const koH = `<h2 class="mid">${esc(q.ko)}</h2>`;
+    if (dn) {
+      const skip = q.ok === null,
+        v = skip ? 'skip' : q.near ? 'near' : q.ok ? 'yes' : 'no',
+        label = skip
+          ? '채점을 못 했어요'
+          : q.ok && !q.near
+            ? '자연스러워요'
+            : q.near
+              ? '뜻은 맞았지만 다듬을 곳이 있어요'
+              : '뜻이 다르거나 더 다듬어야 해요';
+      return `<section class="q pad">${top}<div class="ask">${koH}</div><div style="display:grid;gap:14px"><div class="o ba ${v}" aria-label="내 답 ${esc(q.a)}, ${label}"><span lang="en">${esc(q.a)}</span>${MARK[v === 'yes' ? 'yes' : v === 'no' ? 'no' : ''] || ''}</div><div class="fb" role="status"><p><b>${label}</b></p>${q.grade?.msg ? `<p>${esc(q.grade.msg)}</p>` : ''}<p><span class="mut">본래 단어</span> <b lang="en">${esc(w.w)}</b> ${sayB(w.w, '발음 듣기')}</p>${q.ref ? `<p><span class="mut">모범 답안</span> <span lang="en">${esc(q.ref)}</span></p>` : ''}<div class="pen sns">${senH(w)}</div></div><button class="b p" id="nx" data-a="nextq">${z.i + 1 < z.qs.length ? '다음 문제' : '결과 보기'}</button></div></section>`;
+    }
+    if (q.grErr)
+      return `<section class="q pad">${top}<div class="ask">${koH}</div><div style="display:grid;gap:14px"><div class="o ba"><span lang="en">${esc(q.pending)}</span></div><p class="warn" role="alert">${esc(emsg(q.grErr))}</p><div class="grc"><button class="b p" data-a="blankgraderetry">다시 시도</button><button class="b" data-a="blankskip">채점 건너뛰기</button></div></div></section>`;
+    if (q.grading)
+      return `<section class="q pad">${top}<div class="ask">${koH}</div><div style="display:grid;gap:14px"><div class="o ba"><span lang="en">${esc(q.pending)}</span></div><div class="sk"><p role="status">채점하는 중이에요…</p><div class="lv"><i></i><i></i><i></i></div></div></div></section>`;
+    return `<section class="q pad">${top}<div class="ask">${koH}</div><div style="display:grid;gap:14px"><form class="sp mult" data-f="blank"><textarea id="sp" lang="en" aria-label="영어 문장" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" rows="2">${esc(q.pending || '')}</textarea><button class="b p">확인</button></form><button class="b" data-a="giveup">모르겠어요</button></div></section>`;
   };
   /* 철자 쓰기에서 쓴 답. 맞으면 초록 테두리와 체크, 틀리면 흐리게 하고 정답과 다른 글자에만 밑줄을 긋는다 */
   const spellH = (q, w) => {
@@ -1047,34 +1141,65 @@
     }
     return p[b.length];
   };
-  const answer = (a, ok, near) => {
+  const answer = (a, ok, near, opts = {}) => {
     const z = U.quiz,
       q = z.qs[z.i];
     if (q.a !== null) return;
-    const sObj = S.sets.find((x) => x.id === q.w.s.id),
+    const rated = !q.re && !opts.unrated,
+      sObj = S.sets.find((x) => x.id === q.w.s.id),
       prevP = sObj?.prog?.[q.w.id] ? { ...sObj.prog[q.w.id] } : null;
-    z.log.push({ i: z.i, qsLen: z.qs.length, right: z.right, miss: [...z.miss], graded: !q.re, prevP });
+    z.log.push({ i: z.i, qsLen: z.qs.length, right: z.right, miss: [...z.miss], graded: rated, prevP });
     q.a = a;
-    q.ok = ok;
+    q.ok = opts.unrated ? null : ok;
     q.near = near;
-    if (!q.re) {
+    if (rated) {
       grade(q.w, ok, { q: true });
       bump({ q: 1, r: ok ? 1 : 0 });
       if (ok) z.right++;
       else z.miss.push(q.w);
     }
-    if (ok) ding();
-    if (!ok && (q.re || 0) < 2) {
+    if (q.ok) ding();
+    // 빈칸 채우기는 틀린 문제를 끝에 다시 넣지 않는다. 같은 한국어 예문을 또 풀게 되어 어색하다
+    if (!opts.unrated && !ok && (q.re || 0) < 2 && q.t !== 'blank') {
       const n = mk(q.w, z.t, all());
       n.re = (q.re || 0) + 1;
       z.qs.push(n); // 틀린 문제는 맨 뒤로 보낸다
     }
     show();
     // 어떤 문제든 풀면 맞든 틀리든 발음을 들려 준다. 맞아서 효과음이 울릴 때는 그 다음에 발음이 나오게 한다
-    if (ok && SND.on && SND.vol > 0) setTimeout(() => say(q.w.w), 900);
+    if (q.ok && SND.on && SND.vol > 0) setTimeout(() => say(q.w.w), 900);
     else say(q.w.w);
     $('nx')?.focus({ preventScroll: true });
     $('nx')?.scrollIntoView({ block: 'nearest' });
+  };
+  /* 빈칸 채우기: API 채점을 부르고 결과에 따라 answer()로 넘긴다. 실패하면 q에 오류를 남겨 재시도 UI를 띄운다 */
+  const submitBlank = async (v) => {
+    const z = U.quiz,
+      q = z?.qs[z.i];
+    if (!q || q.a !== null || q.grading) return;
+    q.pending = v;
+    q.grading = true;
+    q.grErr = null;
+    const ctl = new AbortController();
+    q._ctl = ctl;
+    show();
+    try {
+      const r = await askBlankGrade(q, v, ctl.signal);
+      if (U.quiz !== z || z.qs[z.i] !== q) return;
+      q.grading = false;
+      q._ctl = null;
+      q.grade = r && typeof r === 'object' ? r : null;
+      const vd = q.grade?.v,
+        near = vd === 'near',
+        ok = vd === 'ok' || vd === 'near';
+      answer(v, ok, near);
+    } catch (e) {
+      if (U.quiz !== z || z.qs[z.i] !== q) return;
+      q.grading = false;
+      q._ctl = null;
+      if (e?.code !== 'cancelled') q.grErr = e;
+      show();
+    }
   };
   const finish = (z) => {
     z.end = true;
@@ -1091,7 +1216,7 @@
   const vRedo = (z) => {
     const ws = redoWs(z);
     return `<div class="redo" role="group" aria-labelledby="redo-t"><div class="rh"><button class="ic" data-a="redo" data-v="" aria-label="뒤로">${I.prev}</button><b id="redo-t">${z.redo === 'miss' ? (z.card ? '다시 볼' : '틀린') : '모든'} 단어 ${ws.length}개를 어떤 문제로 풀까요?</b></div><div class="qk">${types()
-      .map(([t, v]) => `<button id="rd-${t}" data-a="redogo" data-v="${t}">${v}</button>`)
+      .map(([t, v]) => `<button class="${t === 'blank' ? 'ai' : ''}" id="rd-${t}" data-a="redogo" data-v="${t}">${t === 'blank' ? I.spark : ''}${v}</button>`)
       .join('')}</div></div>`;
   };
   const vRes = (z) => {
@@ -1117,7 +1242,6 @@
     done: ['외운 것', (w) => knows(w.p)],
   };
   const POS = ['명사', '동사', '형용사', '부사', '숙어', '전치사', '접속사', '감탄사', '대명사'];
-  const noMark = (w) => !!w.ex.trim() && !/\*/.test(markEx(w));
   const vFields = (r) => {
     const w = r.w,
       f = (k, i) => `id="${r.id}-${k}${i ?? ''}" data-f="${k}" data-v="${r.id}" ${i == null ? '' : `data-i="${i}"`}`;
@@ -1128,7 +1252,7 @@
       )
       .join(
         '',
-      )}${w.senses.length < 4 ? `<div class="wl"><span></span><button class="lk" data-a="senadd" data-v="${r.id}">다른 품사의 뜻 더하기</button></div>` : ''}<label class="wl"><span>예문</span><textarea rows="1" lang="en" ${f('ex')} maxlength="400" placeholder="예문">${esc(w.ex)}</textarea></label><label class="wl"><span>번역</span><textarea rows="1" ${f('exKo')} maxlength="400" placeholder="예문 번역">${esc(w.exKo)}</textarea></label><label class="wl"><span>영어 풀이</span><textarea rows="1" lang="en" ${f('en')} maxlength="400" placeholder="영어 풀이">${esc(w.en)}</textarea></label><p class="mut wn" id="n-${r.id}" ${noMark(w) ? '' : 'hidden'}>예문에 이 단어가 보이지 않아 빈칸 문제로는 나오지 않아요.</p></fieldset>`;
+      )}${w.senses.length < 4 ? `<div class="wl"><span></span><button class="lk" data-a="senadd" data-v="${r.id}">다른 품사의 뜻 더하기</button></div>` : ''}<label class="wl"><span>예문</span><textarea rows="1" lang="en" ${f('ex')} maxlength="400" placeholder="예문">${esc(w.ex)}</textarea></label><label class="wl"><span>번역</span><textarea rows="1" ${f('exKo')} maxlength="400" placeholder="예문 번역">${esc(w.exKo)}</textarea></label><label class="wl"><span>영어 풀이</span><textarea rows="1" lang="en" ${f('en')} maxlength="400" placeholder="영어 풀이">${esc(w.en)}</textarea></label></fieldset>`;
   };
   const vRow = (r) => {
     const i = U.rows.indexOf(r),
@@ -1422,9 +1546,14 @@
     if (main.querySelector('.side')) main.querySelector('.side').scrollTop = +p.side || 0;
     if (V.version === p.from) return;
     const notes = typeof p.notes === 'string' ? p.notes.trim() : '';
+    // 줄바꿈이나 '. ' 기준으로 항목을 나눠 보기 좋게 쓴다. 끝의 마침표는 지운다
+    const items = notes
+      .split(/\n+|\.\s+/)
+      .map((s) => s.replace(/\.$/, '').trim())
+      .filter(Boolean);
     const tell = () => {
       const d = $('upd');
-      d.innerHTML = `<div class="dh"><h2 id="upd-t">새 버전으로 업데이트했어요</h2><button class="ic" data-a="updx" aria-label="창 닫기">${I.x}</button></div><div class="db"><p class="mut">버전 ${esc(V.version)}</p>${notes ? `<p>${esc(notes)}</p>` : ''}</div><div class="df"><button class="b p" data-a="updx" autofocus>확인</button></div>`;
+      d.innerHTML = `<div class="dh"><h2 id="upd-t">새 버전으로 업데이트했어요</h2><button class="ic" data-a="updx" aria-label="창 닫기">${I.x}</button></div><div class="db"><p class="ver mut">버전 ${esc(V.version)}</p>${items.length ? `<ul class="rel">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}</div><div class="df"><button class="b p" data-a="updx" autofocus>확인</button></div>`;
       d.showModal();
     };
     document.hasFocus() ? tell() : addEventListener('focus', tell, { once: true });
@@ -1706,6 +1835,23 @@
         (Array.isArray(o) ? o : [o]).forEach(got);
       } catch {}
   };
+  /* 빈칸 채우기용 예문: 선택한 단어마다 난이도에 맞는 영어 예문과 그 한국어 번역을 한 번에 받는다 */
+  const BLANK_LV = {
+    easy: '쉬움: 7–12 words, simple everyday grammar and vocabulary.',
+    mid: '보통: 10–16 words, natural collocations and intermediate grammar.',
+    hard: '어려움: 14–22 words, varied grammar including subordinate clauses and richer context.',
+  };
+  const askBlankGen = (items, level, signal) =>
+    sample.json(
+      `A Korean adult is studying English vocabulary with these target words. For each word, write ONE natural English sentence that uses the word (in any inflected form) and matches this difficulty, then give a natural Korean translation of that sentence.\n\nDifficulty: ${BLANK_LV[level] || BLANK_LV.mid}\n\nRules:\n- The Korean sentence must read naturally, as a good Korean translator would write it. Do not put the English target word in the Korean sentence; translate it naturally (a close synonym or paraphrase is fine).\n- The English sentence must contain the target word, matching its intended part of speech when given.\n- Make each pair stand alone; do not reference other items.\n\nTarget words (one per line):\n${items.map((x) => `- "${x.w}"${x.ko ? ` (meaning: ${x.ko})` : ''}${x.pos ? ` [${x.pos}]` : ''}`).join('\n')}\n\nOutput ONLY a JSON array with one object per word in the SAME order, no code fence, no commentary:\n[{"w":"word exactly as given","ko":"한국어 문장","en":"English sentence using the word"}]`,
+      { signal },
+    );
+  /* 빈칸 채우기 채점: 사용자의 영어 답이 한국어 뜻에 맞는지, 문법·단어 오류가 있는지 판정한다 */
+  const askBlankGrade = (q, a, signal) =>
+    sample.json(
+      `A Korean adult is translating this Korean sentence into English:\n"""\n${q.ko}\n"""\nThe sentence was built around the vocabulary word "${q.w.w}", but ANY English translation that correctly conveys the Korean meaning is acceptable, even with a different word. The reference translation (for your context only, do not require the learner to match it) is:\n"""\n${q.ref}\n"""\n\nLearner's answer:\n"""\n${a}\n"""\n\nJudge strictly but fairly:\n- "ok": meaning is correct AND no significant grammar, spelling, or word-choice errors.\n- "near": meaning is correct but there are minor grammar, spelling, or word-choice issues.\n- "no": meaning is wrong, or the sentence is too broken to be understood.\n\nReturn ONE JSON object only, no code fence, no commentary:\n{"v":"ok"|"near"|"no","msg":"한 문장짜리 짧은 한국어 피드백. ok면 왜 자연스러운지 또는 '자연스러워요', near면 어떤 부분이 아까운지, no면 핵심 오류를 짧게."}`,
+      { signal },
+    );
   /* 접힌 상태에서 지금 품사 비율을 한 줄로 보여 줄 때 쓰는 요약 */
   const posSummary = (p) => {
     if (!p) return '';
@@ -2606,6 +2752,10 @@
       saveCfg({ qtype: v });
       show();
     },
+    blanklv: (v) => {
+      if (LV[v]) saveCfg({ blankLv: v });
+      show();
+    },
     start: () => {
       const ws = scopes()[U.scope];
       begin(ws, qCount(U.scope, fit(ws).length));
@@ -2618,7 +2768,24 @@
       const q = U.quiz.qs[U.quiz.i];
       answer(+v, q.os[+v].key === q.w.key);
     },
-    giveup: () => answer('', false),
+    giveup: () => {
+      const q = U.quiz?.qs?.[U.quiz.i];
+      if (q?.t === 'blank') return answer('', false, false, { unrated: true });
+      answer('', false);
+    },
+    blankretry: () => runBlankGen(),
+    blankgraderetry: () => {
+      const q = U.quiz?.qs?.[U.quiz.i];
+      if (q && q.pending) {
+        q.grErr = null;
+        submitBlank(q.pending);
+      }
+    },
+    blankskip: () => {
+      const q = U.quiz?.qs?.[U.quiz.i];
+      if (!q || q.a !== null) return;
+      answer(q.pending || '', false, false, { unrated: true });
+    },
     dingon: () => {
       SND.on = !SND.on;
       if (SND.on && !(SND.vol > 0)) SND.vol = 0.6;
@@ -2633,6 +2800,8 @@
       if (z.i >= z.qs.length) finish(z);
       show(true);
       cue();
+      // 아이폰은 눌린 '다음 문제' 단추를 화면에 맞추려 새 문제가 그려진 뒤에도 메인을 아래로 밀어 내릴 때가 있다. 다음 프레임에 되돌린다
+      if (WEB) requestAnimationFrame(() => (main.scrollTop = 0));
     },
     /* 답을 썼던 문제로 돌아가 다시 푼다. 남긴 기록과 뒤에 더해진 재도전 문제까지 되돌린다 */
     qprev: () => {
@@ -2651,11 +2820,18 @@
       q.a = null;
       q.ok = undefined;
       q.near = undefined;
+      if (q.t === 'blank') {
+        q.grading = false;
+        q.grErr = null;
+        q.grade = null;
+      }
       show(true);
       cue();
     },
     quit: () => {
       const z = U.quiz;
+      z?.gen?.ctl?.abort();
+      z?.qs?.[z.i]?._ctl?.abort();
       if (z.right + z.miss.length) {
         z.n = z.right + z.miss.length;
         finish(z);
@@ -2957,6 +3133,10 @@
       const a = norm(v),
         b = norm(q.w.w);
       answer(v, a === b || a.replace(/ /g, '') === b.replace(/ /g, ''), b.length > 4 && lev(a, b) <= 2);
+    } else if (f === 'blank') {
+      const v = $('sp').value.trim();
+      if (!v) return;
+      submitBlank(v);
     } else if (f === 'key') addKey(e.target);
     else if (f === 'sync') syncOn();
   });
@@ -3071,7 +3251,6 @@
       if (!w) return;
       if (k != null) w.senses[k][f] = e.target.value;
       else w[f] = e.target.value;
-      if (f === 'ex') $('n-' + v).hidden = !noMark(w);
     }
   });
   /* 글자를 드래그해 고르면 그 옆에 단어장에 추가하는 단추를 띄운다 */
@@ -3444,6 +3623,7 @@
     okLook(S.cfg);
     applyLook();
     if (!Object.hasOwn(TYPE, S.cfg.qtype)) S.cfg.qtype = 'mean';
+    if (!LV[S.cfg.blankLv]) S.cfg.blankLv = 'mid';
     S.cfg.quizN = Number.isInteger(S.cfg.quizN) && S.cfg.quizN >= 0 ? S.cfg.quizN : 20;
     S.cfg.time = /^([01]\d|2[0-3]):[0-5]\d$/.test(S.cfg.time) ? S.cfg.time : '08:00';
     S.cfg.autoFrom = str(S.cfg.autoFrom, 16);

@@ -5,13 +5,14 @@ macOS용 Electron 앱과, 같은 화면을 쓰는 아이폰·아이패드용 홈
 
 ## 구조
 - `app/app.js` 화면(문자열 템플릿 + `data-a` 클릭 위임, 동작은 `A` 객체). 상태는 `S`(저장됨), `U`(화면), `K`(API 키 목록, 비밀 값 없음).
-- `app/main.js` 메인 프로세스. 저장, 키, API와 GitHub 호출은 여기서만 한다(화면에서 부르지 않는다). 새 단어를 만들 때(`generate`, `addWords`)만 API를 부른다는 것이 사용자의 요구다.
+- `app/main.js` 메인 프로세스. 저장, 키, API와 GitHub 호출은 여기서만 한다(화면에서 부르지 않는다). API는 새 단어를 만들 때(`generate`, `addWords`)와 빈칸 채우기 문제(`askBlankGen`은 시작할 때 한 번, `askBlankGrade`는 문제마다)에서 부른다.
 - `app/preload.js` `window.native` 통로. 새 기능은 main.js의 `on('이름')`과 여기, 그리고 `web/native.js`를 함께 고친다.
 - `web/native.js` 아이폰 앱에서 main.js와 preload.js를 대신한다(IndexedDB 저장, 키 잠그기, 업데이트). `web/sw.js`는 오프라인과 새 버전 받기. 화면에서는 `WEB`으로 구분한다.
 - `app/api.js` API 호출과 키 목록, `app/sync.js` 기기 연동(합치기, GitHub). 맥과 아이폰이 함께 쓰므로 `require`나 DOM을 쓰지 않는다.
 - `docs/`는 만들어진 파일이다. 고치지 않는다.
 - 외운 단어는 b가 1 이상인 것(`knows`)이다. 카드의 외웠어요와 문제의 정답은 `grade`로 바로 남긴다.
 - 새 단어는 두 단계로 받는다(`generate`): 단어만 먼저 고르고, 뜻과 예문은 `askWords`로 몇 개씩 나눠 한꺼번에 받는다. 모델의 생각을 줄이는 옵션은 api.js의 `QUICK`에 있고, 모델이 받아들인 것을 키와 함께 적어 둔다.
+- 빈칸 채우기 문제는 시작할 때 `askBlankGen`으로 고른 단어들의 한국어 예문과 영어 모범 답안을 난이도(`S.cfg.blankLv`)에 맞춰 한꺼번에 받고, 문제를 풀 때마다 `askBlankGrade`로 사용자가 쓴 영어를 채점한다. 둘 다 `sample.json`으로 `window.native.ask`를 쓴다.
 - 업데이트: main.js의 `watch`가 배포를 알아채고 `boot.js`가 내려받으면, 화면의 `swap`이 하던 일이 없을 때(`mid`) 스스로 적용하고 `resume`으로 보던 자리에 돌아온다. 중간에 끊기면 안 되는 새 기능은 `mid`에, 되살릴 화면 상태는 `apply`와 `resume`에 더한다.
 - `base/boot.js` 버전 선택, 업데이트, 되돌리기. 업데이트로 바뀌지 않으므로 고치면 재설치가 필요하다.
 - 단어 데이터: `sets[] = {id, date, title, kind, words[], prog{단어id: {b 단계, due 복습일, r 맞음, x 틀림, star, t 채점한 때, c 오늘 카드에서 외웠어요로 넘김, q 문제로 풀어 봄}}, studied, quiz}`. 전체에는 `rev`(마지막으로 맞춘 커밋), `cfg.turn`(오늘 단어를 받는 기기)이 있다.

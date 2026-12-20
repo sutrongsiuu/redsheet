@@ -172,6 +172,42 @@ mark {
   color: var(--bg);
   border-color: var(--ink);
 }
+/* AI를 쓰는 문제 종류: 포인트 색과 작은 반짝임으로 다른 종류와 구분되게 한다 */
+.chip.ai {
+  border-color: var(--pen);
+  color: var(--pen);
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--soft) 0%, transparent 70%);
+}
+.chip.ai[aria-checked='true'] {
+  background: var(--pen);
+  color: var(--bg);
+  border-color: var(--pen);
+}
+.chip.ai svg {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-right: 5px;
+  fill: currentColor;
+}
+/* 다시 풀기 창은 색 바탕이라 흰 톤에 맞춰 밝기만 살짝 올린다 */
+.qk .ai {
+  background: #ffffff22;
+  border-color: #ffffffd0;
+}
+.qk .ai svg {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-right: 5px;
+  fill: currentColor;
+}
+@media (hover: hover) {
+  .chip.ai:hover {
+    filter: brightness(0.96);
+  }
+}
 .ic {
   width: 44px;
   height: 44px;
@@ -1362,7 +1398,8 @@ div.tr {
   grid-template-columns: 1fr auto;
   gap: 10px;
 }
-.sp input {
+.sp input,
+.sp textarea {
   width: 100%;
   min-height: 56px;
   font-size: 20px;
@@ -1370,6 +1407,61 @@ div.tr {
   border-radius: 12px;
   padding: 8px 16px;
   background: var(--bg);
+}
+.sp textarea {
+  resize: none;
+  line-height: 1.5;
+  padding: 12px 16px;
+  field-sizing: content;
+}
+.sp.mult {
+  grid-template-columns: 1fr;
+}
+/* 빈칸 채우기 답 상자: 보기 버튼이 아니라 한 줄 전체로 보여 준다 */
+.o.ba {
+  min-height: 56px;
+  font-size: 20px;
+  width: 100%;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.o.ba.yes {
+  border-color: var(--ok);
+  background: var(--oksoft);
+  font-weight: 600;
+}
+.o.ba.no {
+  border-color: var(--bad);
+  background: var(--badsoft);
+  font-weight: 600;
+}
+.o.ba.near {
+  border-color: var(--pen);
+  background: var(--soft);
+  font-weight: 600;
+}
+.o.ba.skip {
+  border-style: dashed;
+  color: var(--mut);
+}
+.o.ba circle {
+  fill: var(--ok);
+  stroke: none;
+}
+.o.ba.no circle {
+  fill: var(--bad);
+}
+.o.ba path {
+  stroke: var(--bg);
+}
+.grc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.grc .b {
+  flex: 1 1 160px;
 }
 /* 화면에는 안 보이고 화면 읽기 프로그램에만 들린다 */
 .sr {
@@ -1484,6 +1576,35 @@ div.tr {
   width: min(440px, calc(100vw - 32px));
   height: fit-content;
   max-height: min(560px, calc(100vh - 48px));
+}
+#upd .db {
+  gap: 10px;
+}
+#upd .ver {
+  margin-bottom: 4px;
+}
+.rel {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+.rel li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.rel li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 9px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mut);
 }
 #edl .wh input {
   font-size: 20px;
