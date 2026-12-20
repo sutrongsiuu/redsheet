@@ -1,8 +1,8 @@
 {
-  "version": "1.0.27",
-  "file": "app-1.0.27.json",
-  "sha256": "447b019920e7f645bc44c0f040bef1538a0c5a920a11b7927e78db01f3cad8a2",
-  "sig": "ZEbs1l6J02e6bleI+tHoLlj+0nFzYknofJ5ijQaxmfGG7S+E1RfGekn5WJvvBHbxIdCANx2bnB9nFtmKw4dBCw==",
-  "notes": "버전 1.0.27: 문제를 몇 개 풀고 나면 아이폰에서 정답 효과음이 멎던 것 고침 — 발음 뒤 'interrupted'로 빠진 오디오를 되살리지 못하면 그 한 번은 울리지 않도록 되돌려, 멈춘 시계 위에 예약이 쌓여 소리가 아예 멎는 일을 막음. 겸사로 문제 머리글의 안내 문구를 지워 화면을 가볍게 함",
-  "date": "2026-12-19T15:54:24.116Z"
+  "version": "1.0.28",
+  "file": "app-1.0.28.json",
+  "sha256": "b81df640a4e5a9e0e113c88392dc013196b350cb475245565f2f6fc74cac4e8b",
+  "sig": "82g71/sV3E0UxM1P57b9n/Mx084r7IbAFSsnIbt6ZF3r+onNxRtiYH9vJy0RO9NiAArOL4rNeizcuHHhNWUcCA==",
+  "notes": "자동 생성이 숙어·구동사로 몰리던 것 고침 — 품사를 고루 섞은 낱말 위주로 뽑고, 숙어는 자연스레 끼울 때만 드물게 넣게 함. 문제 풀이에 '이전 문제로' 단추를 넣어 바로 전 문제로 되돌아가 다시 풀 수 있게 하고, 되돌릴 때 채점과 틀린 단어 목록도 함께 되살림",
+  "date": "2026-12-20T11:20:58.950Z"
 }

@@ -1,17 +1,17 @@
 'use strict';
 // 아이폰 앱을 인터넷 없이도 열리게 하고, 새 버전을 미리 받아 두는 부분. 아래 세 줄은 tools/web.js가 채운다.
-const VERSION = '1.0.27';
-const NOTES = '버전 1.0.27: 문제를 몇 개 풀고 나면 아이폰에서 정답 효과음이 멎던 것 고침 — 발음 뒤 \'interrupted\'로 빠진 오디오를 되살리지 못하면 그 한 번은 울리지 않도록 되돌려, 멈춘 시계 위에 예약이 쌓여 소리가 아예 멎는 일을 막음. 겸사로 문제 머리글의 안내 문구를 지워 화면을 가볍게 함';
+const VERSION = '1.0.28';
+const NOTES = '자동 생성이 숙어·구동사로 몰리던 것 고침 — 품사를 고루 섞은 낱말 위주로 뽑고, 숙어는 자연스레 끼울 때만 드물게 넣게 함. 문제 풀이에 \'이전 문제로\' 단추를 넣어 바로 전 문제로 되돌아가 다시 풀 수 있게 하고, 되돌릴 때 채점과 틀린 단어 목록도 함께 되살림';
 const FILES = {
   "index.html": "6f119afef2047982ab9c63d372eb713a2e31288430b3fb636649f938ec7bcb12",
-  "native.js": "efcfa4a994f1044948104f423a4c940abb99c36862a7cd74358a0ff8bccbf816",
+  "native.js": "87a1b1b74ff4860942923b263f875d5338bfaa65276adb42add323f2562ce11b",
   "manifest.webmanifest": "dd9a9c89be429ea60ec55b5ffdfe2071ef38edd426f9daedbd1f705fa63ae553",
   "fonts/fonts.css": "2a2fa14fc32a880f2c992fa7de878f76a652b38aace2116f91417fceaed1fc90",
-  "app.js": "64a4542702f7ff804886b2d4f1672cd24a4c725639d3072abb3c5eac36559493",
+  "app.js": "6066a7a2c746c5ce9792df1533c211b2323c2145e715090a5eb04331a7c28b9f",
   "api.js": "1e34207329a1d27a1d57c92f36da7b1edf28a60ed945628fe8146f8e370e493b",
   "sync.js": "4e3935b15f8a351b06a7101717fd4f092d913b64ed04c22e4e6315596cf6e747",
   "qr.js": "ce683675d553b9548cb470ba7991054cf8b6b2bfd48d837236482f0ad88d1501",
-  "style.css": "eaa3a90089eb41bb6c81f8bdf35893ee628fbf800f6016b5ccc81787f55437c4",
+  "style.css": "19f4659582bd47cd0c1089b1df6b75c6ee99d30b705f784032bb3a97aca7c934",
   "icon-180.png": "549aa60f12f2432b902f2427a2f85ac9eebc3f35f37f9b6b89a4b76106eb027a",
   "icon-192.png": "f7bca98e7f6cfb7a3c000a262315a1ebad6ffcc092dde29850a2f9fb59200b1a",
   "icon-512.png": "e5a29870f72780db42962c6d68ca643e4cb9905861b886639a505a45832fc2a1"

@@ -782,6 +782,9 @@ main {
 .prog .ic {
   margin-left: -12px;
 }
+.prog .ic + .ic {
+  margin-left: 4px;
+}
 .prog .qst {
   margin-left: 4px;
   margin-right: -12px;
