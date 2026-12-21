@@ -1,8 +1,8 @@
 {
-  "version": "1.0.31",
-  "file": "app-1.0.31.json",
-  "sha256": "25d5a2869de35f98c49108cf85d2c440c9f777b763c65c76a999095ae4e90cdc",
-  "sig": "Du5YWLbTsFk26adMg+IMvHeA1Jfd6bdcpemg9Uygp7VJ1vKckg5XVeNRRtf05SpbuN7mlqawciirMnQzPbVZBA==",
-  "notes": "예문 쓰기를 빠르게 바꿈 — 예문 생성과 채점 프롬프트를 간결하게 줄이고, 모범 답안을 채점 프롬프트에서 뺐으며, 맞은 답에는 짧은 한국어 피드백을 생략해 응답을 더 빨리 받고 토큰도 적게 씀",
-  "date": "2026-12-21T02:10:26.916Z"
+  "version": "1.0.32",
+  "file": "app-1.0.32.json",
+  "sha256": "389ab9c4de48c74c4db064e2f7c0114d5d3d64e27febd345c38ba32f9c6ab12d",
+  "sig": "cyrbZBN04w8Nk4rV/gFAplkgYDrAYprCrHn79g4NrPSUGJZLFdLJToRjBc6IaCwTIYObYqnpXz1x8EkYeeKrCg==",
+  "notes": "다른 앱 소리 지키기 설정 추가: 설정 > 소리에서 켜면 아이폰에서 음악을 틀어 둔 채로 문제를 풀 때 정답 소리나 영어 발음이 음악을 끊지 않음. 대신 아이폰 무음 스위치가 켜져 있으면 발음과 효과음도 안 들림",
+  "date": "2026-12-21T06:40:30.696Z"
 }

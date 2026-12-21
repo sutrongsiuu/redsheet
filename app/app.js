@@ -138,8 +138,9 @@
         ? '인터넷 연결을 기다리는 중이에요.'
         : '서버가 붐벼서 다시 받는 중이에요.';
 
-  /* 정답 소리. 소리 파일 없이 그 자리에서 맑은 두 음을 만든다. 켜고 끄기와 크기는 이 기기에만 남는다 */
-  const SND = { on: true, vol: 0.6 };
+  /* 정답 소리. 소리 파일 없이 그 자리에서 맑은 두 음을 만든다. 켜고 끄기와 크기는 이 기기에만 남는다.
+     keep: 켜면 음악 같은 다른 앱 소리를 끊지 않는다. 대신 무음 스위치가 켜져 있으면 발음도 안 들린다 */
+  const SND = { on: true, vol: 0.6, keep: false };
   try {
     Object.assign(SND, JSON.parse(localStorage.getItem('snd') || '{}'));
   } catch {}
@@ -180,7 +181,7 @@
     return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
   };
   const holdOn = () => {
-    if (!WEB) return;
+    if (!WEB || SND.keep) return;
     if (!silentAudio) {
       silentAudio = new Audio(silentWav());
       silentAudio.loop = true;
@@ -196,7 +197,8 @@
   };
   const holdOff = () => silentAudio?.pause();
   const toPlayback = () => {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+    // SND.keep이 켜져 있으면 'ambient'라 음악 같은 다른 앱 소리와 섞여 울린다. 대신 무음 스위치가 켜져 있으면 안 들린다
+    try { if (navigator.audioSession) navigator.audioSession.type = SND.keep ? 'ambient' : 'playback'; } catch {}
   };
   if (WEB) {
     // 아이폰은 무음 스위치가 켜져 있으면 웹 앱 소리(정답 소리, 발음)를 끈다. 동영상 앱처럼 소리가 나게 한다
@@ -1593,7 +1595,7 @@
   };
   const vSound = () => {
     const v = Math.round(SND.vol * 100);
-    return `<h2>소리</h2><div class="lines"><div class="ln"><span id="l-ding">정답 소리</span><div><button class="sw" id="ding" role="switch" aria-labelledby="l-ding" aria-checked="${SND.on}" data-a="dingon"><i></i></button><p class="mut">문제를 맞히면 짧게 띠링 소리가 나요.</p></div></div><div class="ln"><label for="dingv">크기</label><div class="vol"><input id="dingv" type="range" min="0" max="100" step="5" value="${v}" ${SND.on ? '' : 'disabled'}><output id="dingo" for="dingv">${v}%</output><button class="chip" data-a="dingtry" ${SND.on ? '' : 'disabled'}>들어 보기</button></div></div></div>`;
+    return `<h2>소리</h2><div class="lines"><div class="ln"><span id="l-ding">정답 소리</span><div><button class="sw" id="ding" role="switch" aria-labelledby="l-ding" aria-checked="${SND.on}" data-a="dingon"><i></i></button><p class="mut">문제를 맞히면 짧게 띠링 소리가 나요.</p></div></div><div class="ln"><label for="dingv">크기</label><div class="vol"><input id="dingv" type="range" min="0" max="100" step="5" value="${v}" ${SND.on ? '' : 'disabled'}><output id="dingo" for="dingv">${v}%</output><button class="chip" data-a="dingtry" ${SND.on ? '' : 'disabled'}>들어 보기</button></div></div>${WEB ? `<div class="ln"><span id="l-keep">다른 앱 소리 지키기</span><div><button class="sw" id="keep" role="switch" aria-labelledby="l-keep" aria-checked="${SND.keep}" data-a="dingkeep"><i></i></button><p class="mut">켜면 음악 같은 다른 앱 소리를 끊지 않아요. 대신 아이폰 무음 스위치가 켜져 있으면 발음과 효과음도 안 들려요.</p></div></div>` : ''}</div>`;
   };
   const vDaily = () => {
     const c = S.cfg,
@@ -1847,10 +1849,10 @@
       { signal },
     );
   /* 빈칸 채우기 채점: 사용자의 영어 답이 한국어 뜻에 맞는지, 문법·단어 오류가 있는지 판정한다.
-     ok면 msg는 빈 문자열로 받아 응답을 짧게 한다 */
+     ok면 msg는 빈 문자열로 받아 응답을 짧게 한다. near/no에서는 어떤 문법 오류(시제·관사·전치사 등)인지 짚고 고치는 법까지 알려 준다 */
   const askBlankGrade = (q, a, signal) =>
     sample.json(
-      `Grade this Korean→English translation.\nKO: "${q.ko}"\nTarget word: "${q.w.w}"\nAnswer: "${a}"\n\n- ok: meaning correct AND no significant grammar/spelling/word-choice errors\n- near: meaning correct but minor errors\n- no: meaning wrong or too broken to understand\n\nJSON only, no fence:\n{"v":"ok|near|no","msg":""}\nmsg: ok면 "" (빈 문자열), near면 아쉬운 곳 한 줄, no면 핵심 오류 한 줄 (모두 짧은 한국어).`,
+      `Grade this Korean→English translation. Check grammar carefully: verb tense, subject-verb agreement, articles, prepositions, word order, word form, pluralization, countability, as well as spelling and word choice.\n\nKO: "${q.ko}"\nTarget word: "${q.w.w}"\nAnswer: "${a}"\n\n- ok: meaning correct AND no significant grammar/spelling/word-choice errors\n- near: meaning correct but has minor errors\n- no: meaning wrong or too broken to understand\n\nJSON only, no fence:\n{"v":"ok|near|no","msg":""}\nmsg(짧은 한국어):\n- ok면 "" (빈 문자열)\n- near/no면 어긋난 부분이 무엇이고 왜 잘못됐는지 구체적으로 짚어 주기. 문법 오류면 어떤 종류(시제·관사·전치사·어순·수 일치·단어 형태 등)인지 명확히 말하고 어떻게 고치면 되는지도 함께. 2–3문장.`,
       { signal },
     );
   /* 접힌 상태에서 지금 품사 비율을 한 줄로 보여 줄 때 쓰는 요약 */
@@ -2793,6 +2795,15 @@
       saveSnd();
       show();
       if (SND.on) ding();
+    },
+    dingkeep: () => {
+      SND.keep = !SND.keep;
+      saveSnd();
+      // 세션 종류를 바로 바꾸고, keep을 켰으면 깔아 두던 조용 <audio>를 멈춰 다른 앱 소리를 되살린다
+      toPlayback();
+      if (SND.keep) holdOff();
+      else holdOn();
+      show();
     },
     dingtry: () => ding(true),
     nextq: () => {

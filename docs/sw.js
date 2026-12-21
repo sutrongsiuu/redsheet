@@ -1,13 +1,13 @@
 'use strict';
 // 아이폰 앱을 인터넷 없이도 열리게 하고, 새 버전을 미리 받아 두는 부분. 아래 세 줄은 tools/web.js가 채운다.
-const VERSION = '1.0.31';
-const NOTES = '예문 쓰기를 빠르게 바꿈 — 예문 생성과 채점 프롬프트를 간결하게 줄이고, 모범 답안을 채점 프롬프트에서 뺐으며, 맞은 답에는 짧은 한국어 피드백을 생략해 응답을 더 빨리 받고 토큰도 적게 씀';
+const VERSION = '1.0.32';
+const NOTES = '다른 앱 소리 지키기 설정 추가: 설정 > 소리에서 켜면 아이폰에서 음악을 틀어 둔 채로 문제를 풀 때 정답 소리나 영어 발음이 음악을 끊지 않음. 대신 아이폰 무음 스위치가 켜져 있으면 발음과 효과음도 안 들림';
 const FILES = {
   "index.html": "6f119afef2047982ab9c63d372eb713a2e31288430b3fb636649f938ec7bcb12",
-  "native.js": "f57913abbcf24ea91feb9018fe5b22d2f03ad9f1f0c5e8229105b370c527ed33",
+  "native.js": "53da9b5559de9944d01f6858a19819b24e3e4924a69612fc463842da402a800a",
   "manifest.webmanifest": "dd9a9c89be429ea60ec55b5ffdfe2071ef38edd426f9daedbd1f705fa63ae553",
   "fonts/fonts.css": "2a2fa14fc32a880f2c992fa7de878f76a652b38aace2116f91417fceaed1fc90",
-  "app.js": "754c8fb03b343caa30dff7bd871774ad017c4b15ac4d921e9e479aadf7e13859",
+  "app.js": "4f9ad765c624eecc50dfcf6ca4a66b914bed66befebef31b5391ae04f8e211db",
   "api.js": "1e34207329a1d27a1d57c92f36da7b1edf28a60ed945628fe8146f8e370e493b",
   "sync.js": "4e3935b15f8a351b06a7101717fd4f092d913b64ed04c22e4e6315596cf6e747",
   "qr.js": "ce683675d553b9548cb470ba7991054cf8b6b2bfd48d837236482f0ad88d1501",
