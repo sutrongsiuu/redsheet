@@ -1078,7 +1078,7 @@
           .join('')}</div>`
       : dn
         ? ''
-        : `<form class="sp" data-f="spell"><input id="sp" lang="en" aria-label="영어 단어" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="b p">확인</button></form>`;
+        : `<form class="sp" data-f="spell"><input id="sp" lang="en" aria-label="영어 단어" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(q.pending || '')}"><button class="b p">확인</button></form>`;
     return `<section class="q pad"><div class="prog"><button class="ic" data-a="quit" aria-label="그만 풀기">${I.x}</button><button class="ic" data-a="qprev" aria-label="이전 문제로"${z.log?.length ? '' : ' disabled'}>${I.prev}</button>${progH(z.i, z.qs.length)}${dn ? `<button class="ic qst" data-a="star" data-v="${esc(w.key)}" aria-pressed="${wStar}" aria-label="별표" ${wStar ? 'style="color:var(--pen)"' : ''}>${wStar ? I.star.replace('<path', '<path fill="currentColor"') : I.star}</button>` : ''}</div><div class="ask">${head}</div><div style="display:grid;gap:14px">${bodyH}${dn ? `${q.t === 'mean' ? `<p class="sr" role="status">${q.ok ? '맞았어요' : `정답은 ${esc(w.ko)}`}</p>` : q.t === 'listen' ? `<div class="fb" role="status"><p><b lang="en">${esc(w.w)}</b></p></div>` : `${q.t === 'spell' ? spellH(q, w) : ''}<div class="fb" role="status">${q.t === 'spell' ? `<p class="right">${q.ok ? '<span class="sr">맞았어요</span>' : `<span class="mut">${q.near ? '아까워요, 정답은' : '정답'}</span>`}<b lang="en">${esc(w.w)}</b>${sayB(w.w, '다시 듣기')}</p>` : `${q.ok ? '<h3>맞았어요</h3>' : ''}<p>${q.ok ? '' : '<span class="mut">정답</span> '}<b lang="en">${esc(w.w)}</b></p>`}<div class="pen sns">${senH(w)}</div>${w.ex ? `<p lang="en">${exH(w.ex)}</p>${trH(w)}` : ''}</div>`}<button class="b p" id="nx" data-a="nextq">${z.i + 1 < z.qs.length ? '다음 문제' : '결과 보기'}</button>` : q.os ? '' : '<button class="b" data-a="giveup">모르겠어요</button>'}</div></section>`;
   };
   /* 빈칸 채우기: 한국어 예문을 영어로 쓰고 API로 문법·단어 오류를 본다. 예문 만들기와 채점 중, 오류 상태를 그린다 */
@@ -1837,19 +1837,20 @@
   };
   /* 빈칸 채우기용 예문: 선택한 단어마다 난이도에 맞는 영어 예문과 그 한국어 번역을 한 번에 받는다 */
   const BLANK_LV = {
-    easy: '쉬움: 7–12 words, simple everyday grammar and vocabulary.',
-    mid: '보통: 10–16 words, natural collocations and intermediate grammar.',
-    hard: '어려움: 14–22 words, varied grammar including subordinate clauses and richer context.',
+    easy: '7–12 words, simple everyday grammar.',
+    mid: '10–16 words, natural collocations, intermediate grammar.',
+    hard: '14–22 words, varied grammar with subordinate clauses.',
   };
   const askBlankGen = (items, level, signal) =>
     sample.json(
-      `A Korean adult is studying English vocabulary with these target words. For each word, write ONE natural English sentence that uses the word (in any inflected form) and matches this difficulty, then give a natural Korean translation of that sentence.\n\nDifficulty: ${BLANK_LV[level] || BLANK_LV.mid}\n\nRules:\n- The Korean sentence must read naturally, as a good Korean translator would write it. Do not put the English target word in the Korean sentence; translate it naturally (a close synonym or paraphrase is fine).\n- The English sentence must contain the target word, matching its intended part of speech when given.\n- Make each pair stand alone; do not reference other items.\n\nTarget words (one per line):\n${items.map((x) => `- "${x.w}"${x.ko ? ` (meaning: ${x.ko})` : ''}${x.pos ? ` [${x.pos}]` : ''}`).join('\n')}\n\nOutput ONLY a JSON array with one object per word in the SAME order, no code fence, no commentary:\n[{"w":"word exactly as given","ko":"한국어 문장","en":"English sentence using the word"}]`,
+      `For each English target word, write one natural English sentence using the word (any inflection, matching its POS) and a natural Korean translation. Do NOT put the English word in the Korean. Each pair independent.\n\nDifficulty: ${BLANK_LV[level] || BLANK_LV.mid}\n\nWords:\n${items.map((x) => `- "${x.w}"${x.ko ? ` (${x.ko})` : ''}${x.pos ? ` [${x.pos}]` : ''}`).join('\n')}\n\nJSON array, same order, no fence, no commentary:\n[{"w":"word as given","ko":"한국어","en":"English"}]`,
       { signal },
     );
-  /* 빈칸 채우기 채점: 사용자의 영어 답이 한국어 뜻에 맞는지, 문법·단어 오류가 있는지 판정한다 */
+  /* 빈칸 채우기 채점: 사용자의 영어 답이 한국어 뜻에 맞는지, 문법·단어 오류가 있는지 판정한다.
+     ok면 msg는 빈 문자열로 받아 응답을 짧게 한다 */
   const askBlankGrade = (q, a, signal) =>
     sample.json(
-      `A Korean adult is translating this Korean sentence into English:\n"""\n${q.ko}\n"""\nThe sentence was built around the vocabulary word "${q.w.w}", but ANY English translation that correctly conveys the Korean meaning is acceptable, even with a different word. The reference translation (for your context only, do not require the learner to match it) is:\n"""\n${q.ref}\n"""\n\nLearner's answer:\n"""\n${a}\n"""\n\nJudge strictly but fairly:\n- "ok": meaning is correct AND no significant grammar, spelling, or word-choice errors.\n- "near": meaning is correct but there are minor grammar, spelling, or word-choice issues.\n- "no": meaning is wrong, or the sentence is too broken to be understood.\n\nReturn ONE JSON object only, no code fence, no commentary:\n{"v":"ok"|"near"|"no","msg":"한 문장짜리 짧은 한국어 피드백. ok면 왜 자연스러운지 또는 '자연스러워요', near면 어떤 부분이 아까운지, no면 핵심 오류를 짧게."}`,
+      `Grade this Korean→English translation.\nKO: "${q.ko}"\nTarget word: "${q.w.w}"\nAnswer: "${a}"\n\n- ok: meaning correct AND no significant grammar/spelling/word-choice errors\n- near: meaning correct but minor errors\n- no: meaning wrong or too broken to understand\n\nJSON only, no fence:\n{"v":"ok|near|no","msg":""}\nmsg: ok면 "" (빈 문자열), near면 아쉬운 곳 한 줄, no면 핵심 오류 한 줄 (모두 짧은 한국어).`,
       { signal },
     );
   /* 접힌 상태에서 지금 품사 비율을 한 줄로 보여 줄 때 쓰는 요약 */
@@ -3216,6 +3217,12 @@
       $('start').textContent = startL();
       for (const c of main.querySelectorAll('[data-a=qn]'))
         c.setAttribute('aria-pressed', +c.dataset.v ? +c.dataset.v === v : v >= fit(all()).length);
+      return;
+    }
+    if (i === 'sp') {
+      // 탭을 바꿔도 적던 답이 남도록 글자마다 q.pending에 적어 둔다
+      const q = U.quiz?.qs?.[U.quiz.i];
+      if (q && q.a === null) q.pending = e.target.value;
       return;
     }
     if (i === 'find') {

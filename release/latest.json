@@ -1,8 +1,8 @@
 {
-  "version": "1.0.30",
-  "file": "app-1.0.30.json",
-  "sha256": "54e1e9a9d370182f4924a3aa99c7824c2f3863375c5e9fddcec3d7e7c62fdaef",
-  "sig": "oV7RmIfDZ7z+Hwk32fKGzWMPRhnx4vlg7sIHr67amSgbAbbW36b2Nv+Z4pRh5LiEM4wV88Pn+WF8fWf8MskPCg==",
-  "notes": "빈칸 채우기를 '예문 쓰기'로 바꿈 — 선택한 단어들로 난이도(쉬움·보통·어려움)에 맞는 한국어 예문을 AI가 매번 새로 만들고, 사용자가 쓴 영어를 문장 단위로 채점해서 맞음·아쉬움·틀림과 짧은 피드백, 본래 단어, 모범 답안을 함께 보여 줌. 문제 종류 목록에서 맨 뒤로 옮기고 반짝임 표시로 구분함. 네트워크나 오류로 예문을 못 만들거나 채점이 안 되면 다시 시도할 수 있고, 건너뛰면 모범 답안이 표시됨",
-  "date": "2026-12-20T13:40:38.131Z"
+  "version": "1.0.31",
+  "file": "app-1.0.31.json",
+  "sha256": "25d5a2869de35f98c49108cf85d2c440c9f777b763c65c76a999095ae4e90cdc",
+  "sig": "Du5YWLbTsFk26adMg+IMvHeA1Jfd6bdcpemg9Uygp7VJ1vKckg5XVeNRRtf05SpbuN7mlqawciirMnQzPbVZBA==",
+  "notes": "예문 쓰기를 빠르게 바꿈 — 예문 생성과 채점 프롬프트를 간결하게 줄이고, 모범 답안을 채점 프롬프트에서 뺐으며, 맞은 답에는 짧은 한국어 피드백을 생략해 응답을 더 빨리 받고 토큰도 적게 씀",
+  "date": "2026-12-21T02:10:26.916Z"
 }
