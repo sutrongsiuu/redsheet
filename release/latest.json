@@ -1,8 +1,8 @@
 {
-  "version": "1.0.32",
-  "file": "app-1.0.32.json",
-  "sha256": "389ab9c4de48c74c4db064e2f7c0114d5d3d64e27febd345c38ba32f9c6ab12d",
-  "sig": "cyrbZBN04w8Nk4rV/gFAplkgYDrAYprCrHn79g4NrPSUGJZLFdLJToRjBc6IaCwTIYObYqnpXz1x8EkYeeKrCg==",
-  "notes": "다른 앱 소리 지키기 설정 추가: 설정 > 소리에서 켜면 아이폰에서 음악을 틀어 둔 채로 문제를 풀 때 정답 소리나 영어 발음이 음악을 끊지 않음. 대신 아이폰 무음 스위치가 켜져 있으면 발음과 효과음도 안 들림",
-  "date": "2026-12-21T06:40:30.696Z"
+  "version": "1.0.33",
+  "file": "app-1.0.33.json",
+  "sha256": "3a4af75d9f29dc30bf531bde20cc73c95cde88b8e3471b8894bd2ca6c20dd0c9",
+  "sig": "YnULRtEeG92eCAtG26XDWBLYo4dAEExcqGuwykct+6tl3Nl/H/MTHnXffhKxaAIbUfkS2KMye76NoNJ9B74MAQ==",
+  "notes": "숙어 비율을 '보통'·'많게'로 둬도 숙어가 거의 안 나오던 것 고침 — 품사 비율을 정해 둔 경우 단일 단어 우선 지시를 빼서 사용자가 고른 비율이 그대로 반영되게 함",
+  "date": "2026-12-23T05:44:18.966Z"
 }

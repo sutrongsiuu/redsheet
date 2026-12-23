@@ -1877,7 +1877,7 @@
       return 'The list should be mostly single words with varied parts of speech (nouns, verbs, adjectives, adverbs). Include a phrasal verb or idiom only occasionally when it naturally fits the topic.';
     const parts = take.map(([k, , en]) => `${Math.round((p[k] / sum) * 100)}% ${en}`).join(', '),
       excl = POS_GEN.filter(([k]) => !((p?.[k] || 0) > 0)).map(([, , en]) => en);
-    return `Mix the parts of speech roughly like this: ${parts}. Prefer single words over multi-word expressions when possible.${excl.length ? ` Avoid ${excl.join(', ')}.` : ''}`;
+    return `Mix the parts of speech roughly like this: ${parts}.${excl.length ? ` Avoid ${excl.join(', ')}.` : ''}`;
   };
   /* mode: 'auto' 정한 시간에 받기, 'today' 오늘 몫을 미리 받기, 없으면 한 번 더 받기 */
   /* 빨리 받으려고 두 단계로 나눈다: 먼저 단어만 고르고, 뜻과 예문은 몇 개씩 나눠 한꺼번에 받는다. 고른 단어가 모이는 대로 바로 보낸다 */
